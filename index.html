@@ -1,723 +1,993 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>화산암 번호 추첨기</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet" />
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      min-height: 100vh;
-      min-height: 100dvh;
-      overflow: hidden;
-      background: linear-gradient(180deg, #24192e 0%, #5c2838 48%, #c95b2b 84%, #f09d49 100%);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171321">
+<title>화산암 번호 추첨기 — VOLCANO DRAW</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;600;700;900&display=swap');
 
-    #outter,
-    .my-hmin,
-    .my-hmax,
-    .vh-100 {
-      position: relative;
-      width: 100% !important;
-      height: 100vh !important;
-      height: 100dvh !important;
-      min-height: 100vh !important;
-      min-height: 100dvh !important;
-      overflow: hidden;
-      user-select: none;
-      will-change: transform;
-    }
+:root {
+  --ink:#160d12;
+  --gold:#ffd45a;
+  --orange:#ff641e;
+  --cream:#fff3df;
+}
 
-    #outter.shake {
-      animation: screenShake 0.22s ease-out;
-    }
+* { box-sizing:border-box; }
 
-    @keyframes screenShake {
-      0%   { transform: translate3d(0, 0, 0); }
-      25%  { transform: translate3d(-6px, 4px, 0); }
-      50%  { transform: translate3d(6px, -4px, 0); }
-      75%  { transform: translate3d(-4px, -2px, 0); }
-      100% { transform: translate3d(0, 0, 0); }
-    }
+html,body {
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+}
 
-    #field {
-      position: relative;
-      width: 100% !important;
-      height: 100% !important;
-      min-height: 100vh !important;
-      min-height: 100dvh !important;
-      overflow: hidden;
-      background: linear-gradient(180deg, #24192e 0%, #5c2838 48%, #c95b2b 84%, #f09d49 100%);
-    }
+body {
+  font-family:'Noto Sans KR',sans-serif;
+  background:#171321;
+  color:var(--cream);
+  overscroll-behavior:none;
+}
 
-    #modal div div div {
-      border: none !important;
-    }
+#outter {
+  position:fixed;
+  inset:0;
+  width:100vw;
+  height:100vh;
+  height:100dvh;
+  overflow:hidden;
+  background:linear-gradient(180deg,#171526 0%,#382239 34%,#853b35 67%,#e87832 100%);
+  isolation:isolate;
+}
 
-    .my-wmax { width: 100%; }
+#field {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 72%,rgba(255,154,55,.32),transparent 42%),
+    linear-gradient(180deg,#171526 0%,#382239 38%,#873e36 72%,#e87832 100%);
+}
 
-    #option div {
-      min-height: 46px;
-      padding: 5px;
-      margin-bottom: 10px;
-    }
-    #option div h5 { margin: 0; }
-    #txt {
-      width: auto;
-      height: 40px;
-      padding: 5px 10px;
-      border: 2px gray solid;
-      border-radius: 5px;
-    }
-    #chk1, #chk2, #chkRapid { display: none; }
-    #lb1, #lb2 { display: none; font-size: 12px; color: red; }
+.sky-glow {
+  position:absolute;
+  left:50%;
+  top:34%;
+  width:min(85vw,850px);
+  height:min(85vw,850px);
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,111,45,.25),rgba(255,75,28,.08) 42%,transparent 70%);
+  filter:blur(12px);
+}
 
-    input + label.radio-dot {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      border: 2px gray solid;
-      border-radius: 100%;
-      cursor: pointer;
-      transition: border-width 0.15s ease;
-      vertical-align: middle;
-    }
-    input:checked + label.radio-dot {
-      border: 6px rgb(215, 67, 11) solid;
-    }
+.stars {
+  position:absolute;
+  inset:0;
+  opacity:.65;
+  background-image:
+    radial-gradient(2px 2px at 12% 16%,#ffe7c2 50%,transparent 60%),
+    radial-gradient(1px 1px at 26% 29%,#fff 50%,transparent 60%),
+    radial-gradient(2px 2px at 77% 13%,#ffe7c2 50%,transparent 60%),
+    radial-gradient(1px 1px at 89% 32%,#fff 50%,transparent 60%),
+    radial-gradient(1px 1px at 62% 23%,#fff 50%,transparent 60%),
+    radial-gradient(2px 2px at 42% 12%,#fff 50%,transparent 60%);
+}
 
-    #Lhill {
-      position: absolute;
-      bottom: -8px;
-      left: -10px;
-      height: 26%;
-      max-width: 44%;
-      z-index: 3;
-      pointer-events: none;
-      filter: hue-rotate(-28deg) saturate(0.75) brightness(0.72);
-    }
+.mountain {
+  position:absolute;
+  bottom:-3%;
+  width:56%;
+  height:33%;
+  background:linear-gradient(145deg,#59343b,#241b28 75%);
+  opacity:.9;
+  clip-path:polygon(0 100%,0 65%,17% 46%,31% 59%,48% 18%,62% 48%,77% 31%,100% 68%,100% 100%);
+}
 
-    #Rhill {
-      position: absolute;
-      bottom: -8px;
-      right: -10px;
-      height: 26%;
-      max-width: 44%;
-      z-index: 3;
-      pointer-events: none;
-      filter: hue-rotate(-28deg) saturate(0.75) brightness(0.72);
-    }
+.mountain.left {
+  left:-8%;
+  filter:brightness(.72);
+}
 
-    #volcano {
-      position: absolute;
-      bottom: -8px;
-      left: 50%;
-      width: 360px;
-      height: 225px;
-      max-width: 72vw;
-      z-index: 5;
-      pointer-events: none;
-      transform: translate3d(-50%, 0, 0);
-      transform-origin: 50% 100%;
-      will-change: transform;
-    }
+.mountain.right {
+  right:-8%;
+  transform:scaleX(-1);
+  filter:brightness(.82);
+}
 
-    #volcano.erupt {
-      animation: volcanoErupt 0.24s cubic-bezier(0.2, 1.3, 0.35, 1);
-    }
+.ground {
+  position:absolute;
+  bottom:-2%;
+  left:-5%;
+  width:110%;
+  height:17%;
+  background:linear-gradient(180deg,#52252a,#20151d);
+  clip-path:polygon(0 42%,16% 27%,34% 38%,50% 15%,69% 37%,86% 23%,100% 39%,100% 100%,0 100%);
+}
 
-    @keyframes volcanoErupt {
-      0%   { transform: translate3d(-50%, 6px, 0) scale3d(1.08, 0.86, 1); }
-      55%  { transform: translate3d(-50%, -3px, 0) scale3d(0.97, 1.05, 1); }
-      100% { transform: translate3d(-50%, 0, 0) scale3d(1, 1, 1); }
-    }
+#volcano {
+  position:absolute;
+  bottom:-1%;
+  left:50%;
+  width:min(650px,88vw);
+  height:auto;
+  transform:translateX(-50%);
+  z-index:5;
+  filter:drop-shadow(0 18px 20px rgba(0,0,0,.4));
+  transform-origin:50% 100%;
+}
 
-    .lava-stream {
-      position: absolute;
-      left: 50%;
-      bottom: 24%;
-      width: 22px;
-      height: 120px;
-      border-radius: 14px;
-      background: linear-gradient(180deg, #fff275 0%, #ff7300 50%, #c41600 100%);
-      border: 2px solid #180904;
-      z-index: 4;
-      pointer-events: none;
-      will-change: transform, opacity;
-      animation: lavaFlowOut 0.45s ease-out forwards;
-    }
+#volcano.erupt {
+  animation:volcanoErupt .34s cubic-bezier(.2,1.3,.35,1);
+}
 
-    @keyframes lavaFlowOut {
-      0% {
-        opacity: 0.95;
-        transform: translate3d(-50%, 0, 0) rotate(var(--ang, 0deg)) scaleY(0.25);
-      }
-      45% {
-        opacity: 1;
-        transform: translate3d(var(--lx, 0px), -25px, 0) rotate(var(--ang, 0deg)) scaleY(1.05);
-      }
-      100% {
-        opacity: 0;
-        transform: translate3d(var(--lx, 0px), 35px, 0) rotate(var(--ang, 0deg)) scaleY(0.75);
-      }
-    }
+@keyframes volcanoErupt {
+  0% {transform:translateX(-50%) translateY(8px) scale(1.04,.94)}
+  55% {transform:translateX(-50%) translateY(-5px) scale(.99,1.025)}
+  100% {transform:translateX(-50%) translateY(0) scale(1)}
+}
 
-    .crater-flash {
-      position: absolute;
-      left: 50%;
-      bottom: 29%;
-      width: 160px;
-      height: 80px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #fff6b3 0%, #ff6a00 55%, rgba(255, 40, 0, 0) 78%);
-      z-index: 6;
-      pointer-events: none;
-      will-change: transform, opacity;
-      animation: craterBurst 0.22s ease-out forwards;
-    }
+.topbar {
+  position:absolute;
+  z-index:12;
+  top:max(18px,env(safe-area-inset-top));
+  left:50%;
+  transform:translateX(-50%);
+  width:min(92%,760px);
+  text-align:center;
+  pointer-events:none;
+}
 
-    @keyframes craterBurst {
-      0%   { opacity: 0.95; transform: translate3d(-50%, 50%, 0) scale3d(0.4, 0.4, 1); }
-      100% { opacity: 0;    transform: translate3d(-50%, 50%, 0) scale3d(1.5, 1.25, 1); }
-    }
+.eyebrow {
+  font-size:10px;
+  letter-spacing:.34em;
+  color:#ffcc8d;
+  font-weight:900;
+  opacity:.85;
+}
 
-    .volcano-rock {
-      position: absolute;
-      left: 50%;
-      bottom: 28%;
-      width: 178px;
-      height: 170px;
-      background: linear-gradient(145deg, #63555b 0%, #34292e 48%, #181215 100%);
-      clip-path: var(--rock-poly);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 7;
-      pointer-events: none;
-      will-change: transform, opacity;
-      transform: translate3d(var(--sway, 0px), -180px, 0) rotate(var(--rot, 0deg)) scale3d(1, 1, 1);
-      animation: rockLaunch var(--pop-dur, 0.38s) cubic-bezier(0.2, 1.32, 0.35, 1) forwards;
-    }
+h1 {
+  font-family:'Do Hyeon',sans-serif;
+  font-size:clamp(30px,5vw,54px);
+  line-height:1.05;
+  margin:6px 0 4px;
+  color:#fff1d7;
+  text-shadow:0 4px 0 #672b24,0 8px 24px #170b12;
+}
 
-    .volcano-rock::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: #ff5900;
-      clip-path: var(--rock-poly);
-      z-index: -1;
-    }
+.subtitle {
+  font-size:clamp(10px,1.5vw,13px);
+  color:#ffd9b2;
+  letter-spacing:.08em;
+}
 
-    .volcano-rock::after {
-      content: "";
-      position: absolute;
-      inset: 5px;
-      background: radial-gradient(circle at 32% 28%, #5b4d53 0%, #2d2227 60%, #151013 100%);
-      clip-path: var(--rock-poly);
-      z-index: -1;
-    }
+.status {
+  position:absolute;
+  z-index:12;
+  top:clamp(112px,18vh,170px);
+  left:50%;
+  transform:translateX(-50%);
+  padding:8px 16px;
+  border:1px solid rgba(255,215,163,.25);
+  border-radius:999px;
+  background:rgba(30,17,25,.42);
+  backdrop-filter:blur(10px);
+  font-family:'Do Hyeon';
+  font-size:15px;
+  color:#ffe3bd;
+  white-space:nowrap;
+}
 
-    .volcano-rock .rock-label {
-      font-family: 'Do Hyeon', sans-serif;
-      color: #ffd000;
-      text-shadow:
-        0 3px 0 #140905,
-        -2px -2px 0 #140905,
-        2px -2px 0 #140905,
-        -2px 2px 0 #140905,
-        2px 2px 0 #140905;
-      line-height: 1;
-      padding: 0 10px;
-      white-space: nowrap;
-    }
+#latest {
+  position:absolute;
+  z-index:8;
+  left:50%;
+  bottom:clamp(205px,30vh,300px);
+  transform:translateX(-50%);
+  width:min(92vw,520px);
+  height:160px;
+  pointer-events:none;
+}
 
-    @keyframes rockLaunch {
-      0% {
-        opacity: 0.3;
-        transform: translate3d(0px, 14px, 0) rotate(0deg) scale3d(0.25, 0.25, 1);
-      }
-      65% {
-        opacity: 1;
-        transform: translate3d(var(--sway, 0px), -208px, 0) rotate(var(--rot, 0deg)) scale3d(1.08, 1.08, 1);
-      }
-      100% {
-        opacity: 1;
-        transform: translate3d(var(--sway, 0px), -180px, 0) rotate(var(--rot, 0deg)) scale3d(1, 1, 1);
-      }
-    }
+.volcano-rock {
+  position:absolute;
+  left:50%;
+  bottom:0;
+  width:clamp(115px,18vw,178px);
+  height:clamp(112px,18vw,170px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(145deg,#817078 0%,#494047 38%,#211a20 100%);
+  clip-path:var(--rock-poly);
+  filter:drop-shadow(0 9px 5px rgba(0,0,0,.45));
+  transform:translate3d(var(--sway,0px),-180px,0) rotate(var(--rot,0deg));
+  animation:rockLaunch .48s cubic-bezier(.2,1.3,.35,1) both;
+}
 
-    .volcano-rock.is-old {
-      opacity: 0.45;
-      transform: translate3d(var(--sway, 0px), -180px, 0) rotate(var(--rot, 0deg)) scale3d(0.82, 0.82, 1);
-      transition: transform 0.2s ease, opacity 0.2s ease;
-    }
+.volcano-rock:before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(145deg,rgba(255,111,35,.9),transparent 28%,transparent 75%,rgba(0,0,0,.5));
+  clip-path:var(--rock-poly);
+}
 
-    .controls-wrap {
-      position: absolute;
-      top: 88%;
-      left: 50%;
-      transform: translate3d(-50%, -50%, 0);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      z-index: 10;
-    }
+.volcano-rock:after {
+  content:"";
+  position:absolute;
+  inset:6px;
+  background:radial-gradient(circle at 30% 22%,#74666a,#30272d 65%,#171217);
+  clip-path:var(--rock-poly);
+}
 
-    .launch {
-      width: 8vh;
-      height: 8vh;
-      min-width: 58px;
-      min-height: 58px;
-      background: radial-gradient(circle at 35% 30%, #ff9d3b 0%, #ff4500 72%, #b81d00 100%);
-      border: 3px solid #180c08;
-      border-radius: 50%;
-      box-shadow: 0 4px 0 #180c08;
-      cursor: pointer;
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
-    }
+.rock-label {
+  position:relative;
+  z-index:2;
+  font-family:'Do Hyeon';
+  font-size:clamp(36px,6vw,66px);
+  line-height:1;
+  color:#ffe06a;
+  text-shadow:0 3px 0 #35150c,2px 4px 0 #180b09,0 0 14px rgba(255,166,0,.45);
+  white-space:nowrap;
+}
 
-    .launch:active {
-      transform: translate3d(0, 3px, 0);
-      box-shadow: 0 1px 0 #180c08;
-    }
+@keyframes rockLaunch {
+  0% {
+    opacity:0;
+    transform:translate3d(0,24px,0) scale(.25) rotate(0);
+  }
+  62% {
+    opacity:1;
+    transform:translate3d(var(--sway,0px),-208px,0) scale(1.08) rotate(var(--rot,0deg));
+  }
+  100% {
+    opacity:1;
+    transform:translate3d(var(--sway,0px),-180px,0) scale(1) rotate(var(--rot,0deg));
+  }
+}
 
-    .rapid-btn {
-      font-family: 'Do Hyeon', sans-serif;
-      font-size: 1rem;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 2.5px solid #180c08;
-      background: #fff4e8;
-      color: #180c08;
-      box-shadow: 0 3px 0 #180c08;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+.volcano-rock.is-old {
+  opacity:.42;
+  filter:brightness(.72);
+  transform:translate3d(var(--sway,0px),-180px,0) scale(.82) rotate(var(--rot,0deg));
+  transition:all .2s;
+}
 
-    .rapid-btn.active {
-      background: #ff3d00;
-      color: #fff;
-    }
+.lava-stream {
+  position:absolute;
+  z-index:6;
+  left:50%;
+  bottom:20%;
+  width:clamp(13px,2vw,23px);
+  height:clamp(90px,18vh,160px);
+  border:2px solid #32120b;
+  border-radius:18px;
+  background:linear-gradient(180deg,#fff7a0,#ff9b16 38%,#e52b08);
+  box-shadow:0 0 24px #ff5b12;
+  animation:lavaOut .58s ease-out forwards;
+  pointer-events:none;
+}
 
-    .font-dh { font-family: 'Do Hyeon', sans-serif; }
+@keyframes lavaOut {
+  0% {opacity:0;transform:translate(-50%,0) rotate(var(--ang)) scaleY(.2)}
+  25% {opacity:1}
+  100% {opacity:0;transform:translate(var(--lx),-85px) rotate(var(--ang)) scaleY(1.15)}
+}
 
-    .log {
-      position: fixed;
-      bottom: 5rem;
-      right: 5rem;
-      width: 270px;
-      height: 480px;
-      background-color: rgba(255, 250, 244, 0.9);
-      border: 2.5px solid #180c08;
-      border-radius: 16px;
-      z-index: 20;
-    }
+.crater-flash {
+  position:absolute;
+  z-index:7;
+  left:50%;
+  bottom:26%;
+  width:220px;
+  height:110px;
+  border-radius:50%;
+  background:radial-gradient(ellipse,#fff8b0 0%,#ff8b12 35%,rgba(255,40,0,0) 75%);
+  animation:flash .35s ease-out forwards;
+  pointer-events:none;
+}
 
-    .log-title {
-      height: 70px;
-      margin: 0;
-      padding: 16px;
-      text-align: center;
-      border-bottom: 1.5px solid rgba(24, 12, 8, 0.15);
-    }
+@keyframes flash {
+  to {opacity:0;transform:translate(-50%,30%) scale(1.8)}
+}
 
-    .log-outter {
-      padding: 8px 16px;
-      height: 400px;
-      margin: 0;
-      overflow-y: auto;
-    }
+.particle {
+  position:absolute;
+  z-index:8;
+  left:50%;
+  bottom:28%;
+  width:var(--size);
+  height:var(--size);
+  border-radius:50%;
+  background:var(--color);
+  box-shadow:0 0 10px var(--color);
+  pointer-events:none;
+  animation:particleFly var(--dur) ease-out forwards;
+}
 
-    .log-outter::-webkit-scrollbar { display: none; }
+@keyframes particleFly {
+  to {
+    opacity:0;
+    transform:translate(var(--dx),var(--dy)) rotate(240deg) scale(.2);
+  }
+}
 
-    .log-inner {
-      margin-bottom: 8px;
-      font-size: 20px;
-    }
+.controls-wrap {
+  position:absolute;
+  z-index:15;
+  left:50%;
+  bottom:max(26px,env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
 
-    .reload {
-      position: fixed;
-      bottom: 1.5rem;
-      right: 5rem;
-      margin: 0;
-      font-size: 2rem;
-      color: #fff;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
-      z-index: 20;
-      cursor: pointer;
-    }
+.launch {
+  width:clamp(66px,9vh,88px);
+  height:clamp(66px,9vh,88px);
+  border:4px solid #32130b;
+  border-radius:50%;
+  background:radial-gradient(circle at 34% 25%,#ffd36b 0%,#ff7623 38%,#d52a0b 78%);
+  box-shadow:0 7px 0 #32130b,0 12px 28px rgba(0,0,0,.35),inset 0 3px 8px rgba(255,255,255,.45);
+  cursor:pointer;
+  transition:transform .08s;
+  position:relative;
+}
 
-    .reload:hover { color: #ff5500; }
+.launch:before {
+  content:"";
+  position:absolute;
+  inset:14px;
+  border:2px solid rgba(255,231,170,.55);
+  border-radius:50%;
+}
 
-    @media screen and (max-width: 992px) {
-      .log { display: none; }
-      .reload { bottom: 0.5rem; right: 1rem; }
-    }
+.launch:active {
+  transform:translateY(5px);
+  box-shadow:0 2px 0 #32130b;
+}
 
-    @media screen and (max-width: 768px) {
-      #Lhill, #Rhill { display: none; }
-    }
-  </style>
+.rapid-btn,.reset-btn {
+  font-family:'Do Hyeon';
+  font-size:17px;
+  padding:12px 18px;
+  border-radius:999px;
+  border:2px solid #2c1716;
+  background:linear-gradient(#fff5e5,#eac9a6);
+  color:#321914;
+  box-shadow:0 5px 0 #321914;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.rapid-btn.active {
+  background:linear-gradient(#ff9b45,#e73512);
+  color:white;
+}
+
+.reset-btn {
+  padding:10px 13px;
+  background:rgba(38,20,25,.72);
+  border-color:rgba(255,225,195,.5);
+  color:#ffe5ca;
+  box-shadow:0 4px 0 rgba(0,0,0,.35);
+}
+
+.log-panel {
+  position:absolute;
+  z-index:20;
+  right:clamp(16px,3vw,48px);
+  top:50%;
+  transform:translateY(-50%);
+  width:250px;
+  max-height:min(62vh,510px);
+  border:1px solid rgba(255,228,197,.4);
+  border-radius:18px;
+  background:rgba(27,19,26,.72);
+  backdrop-filter:blur(14px);
+  box-shadow:0 18px 45px rgba(0,0,0,.3);
+  overflow:hidden;
+}
+
+.log-title {
+  margin:0;
+  padding:15px 16px;
+  text-align:center;
+  font:22px 'Do Hyeon';
+  color:#ffe1b8;
+  border-bottom:1px solid rgba(255,255,255,.12);
+}
+
+.log-meta {
+  padding:8px 15px;
+  color:#d8b7a4;
+  font-size:11px;
+  display:flex;
+  justify-content:space-between;
+}
+
+.log-outter {
+  padding:4px 15px 14px;
+  max-height:calc(min(62vh,510px) - 85px);
+  overflow:auto;
+  scrollbar-width:thin;
+  scrollbar-color:#a95a39 transparent;
+}
+
+.log-inner {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:7px 2px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  font-family:'Do Hyeon';
+  font-size:17px;
+  color:#f9dfc6;
+}
+
+.log-inner strong {color:#ffd15d}
+
+.empty-log {
+  text-align:center;
+  padding:25px 5px;
+  color:#c9a99b;
+  font-size:12px;
+}
+
+#modal {
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:grid;
+  place-items:center;
+  padding:18px;
+  background:rgba(12,8,15,.76);
+  backdrop-filter:blur(9px);
+}
+
+#modal.hidden {display:none}
+
+.modal-card {
+  width:min(440px,100%);
+  padding:25px;
+  border:1px solid rgba(255,220,175,.4);
+  border-radius:22px;
+  background:linear-gradient(145deg,#fff2dc,#eac7a7);
+  color:#2b1717;
+  box-shadow:0 25px 80px #09060b;
+}
+
+.modal-card h2 {
+  font:32px 'Do Hyeon';
+  margin:0 0 5px;
+  color:#7c2b1e;
+}
+
+.modal-card .desc {
+  font-size:12px;
+  color:#77564b;
+  margin:0 0 20px;
+}
+
+.field-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid rgba(70,35,25,.12);
+  font-family:'Do Hyeon';
+  font-size:17px;
+}
+
+#txt {
+  width:115px;
+  padding:9px 10px;
+  border:2px solid #b98c72;
+  border-radius:9px;
+  background:#fffaf2;
+  color:#321914;
+  font-size:17px;
+  text-align:center;
+  outline:none;
+}
+
+#txt:focus {border-color:#e24a1c}
+
+.check {
+  width:21px;
+  height:21px;
+  accent-color:#dc4318;
+}
+
+.error {
+  display:none;
+  color:#b32413;
+  font-size:12px;
+  margin-top:9px;
+}
+
+.start-btn {
+  width:100%;
+  margin-top:20px;
+  padding:13px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(135deg,#f76a22,#bd210d);
+  color:#fff;
+  font:22px 'Do Hyeon';
+  box-shadow:0 4px 0 #76200f;
+  cursor:pointer;
+}
+
+#outter.shake {animation:screenShake .24s ease-out}
+
+@keyframes screenShake {
+  0%,100% {transform:translate(0)}
+  25% {transform:translate(-5px,3px)}
+  50% {transform:translate(5px,-3px)}
+  75% {transform:translate(-3px,-2px)}
+}
+
+@media(max-width:900px) {
+  .log-panel {display:none}
+  .status {top:clamp(105px,17vh,145px)}
+  #latest {bottom:clamp(170px,28vh,250px)}
+}
+
+@media(max-width:600px) {
+  .topbar {top:max(13px,env(safe-area-inset-top))}
+  .eyebrow {font-size:8px}
+  h1 {font-size:34px}
+  .subtitle {font-size:10px}
+  .status {font-size:13px;top:105px}
+  .mountain {height:25%;width:65%}
+  #volcano {width:115vw;max-width:none;bottom:1%}
+  #latest {bottom:clamp(160px,26vh,220px);height:125px}
+  .controls-wrap {gap:9px;bottom:max(18px,env(safe-area-inset-bottom))}
+  .launch {width:68px;height:68px}
+  .rapid-btn,.reset-btn {font-size:15px;padding:10px 13px}
+}
+
+@media(max-height:560px) {
+  .topbar {top:8px}
+  h1 {font-size:28px}
+  .subtitle {display:none}
+  .status {top:78px}
+  .controls-wrap {bottom:10px}
+  .launch {width:54px;height:54px}
+  #latest {bottom:130px}
+  #volcano {width:min(440px,65vw)}
+}
+</style>
 </head>
 <body>
-  <div id="outter" class="my-hmin">
-    <div id="field" class="my-wmax my-hmax">
-      <img id="Lhill" src="hill left.png" alt="" />
-      <img id="Rhill" src="hill right.png" alt="" />
 
-      <svg id="volcano" viewBox="0 0 360 220" aria-hidden="true">
-        <defs>
-          <linearGradient id="volcanoBody" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#47383d" />
-            <stop offset="55%" stop-color="#2d2126" />
-            <stop offset="100%" stop-color="#191114" />
-          </linearGradient>
-          <linearGradient id="lavaFlow" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#fff066" />
-            <stop offset="45%" stop-color="#ff6a00" />
-            <stop offset="100%" stop-color="#c91800" />
-          </linearGradient>
-        </defs>
-        <path d="M12 215 L125 32 L235 32 L348 215 Z" fill="url(#volcanoBody)" stroke="#110a0c" stroke-width="7" stroke-linejoin="round" />
-        <ellipse cx="180" cy="34" rx="56" ry="13" fill="#ff5500" stroke="#110a0c" stroke-width="6" />
-        <ellipse cx="180" cy="35" rx="41" ry="8" fill="#ffd000" />
-        <path d="M144 41 Q136 88 122 130 Q116 146 125 156 Q134 146 138 128 Q147 86 154 44 Z" fill="url(#lavaFlow)" />
-        <path d="M214 41 Q224 94 238 142 Q243 156 234 164 Q225 154 222 136 Q213 90 205 44 Z" fill="url(#lavaFlow)" />
-      </svg>
+<div id="outter">
+ <div id="field">
 
-      <div class="controls-wrap">
-        <button type="button" class="launch" onclick="launch()" aria-label="화산 폭발 추첨"></button>
-        <button type="button" id="rapidBtn" class="rapid-btn" onclick="toggleAutoRapid()">연사 OFF</button>
-      </div>
-    </div>
+  <div class="sky-glow"></div>
+  <div class="stars"></div>
+  <div class="mountain left"></div>
+  <div class="mountain right"></div>
+  <div class="ground"></div>
+
+  <header class="topbar">
+   <div class="eyebrow">VOLCANIC NUMBER DRAWING</div>
+   <h1>화산암 번호 추첨기</h1>
+   <div class="subtitle">화산이 폭발하면 행운의 번호가 분출됩니다</div>
+  </header>
+
+  <div class="status" id="status">분화 준비 완료 · 버튼을 눌러주세요</div>
+  <div id="latest" aria-live="polite"></div>
+
+  <svg id="volcano" viewBox="0 0 640 390" aria-hidden="true">
+   <defs>
+    <linearGradient id="mountBody" x1="0" y1="0" x2="1" y2="1">
+     <stop stop-color="#75636a"/>
+     <stop offset=".28" stop-color="#514149"/>
+     <stop offset=".7" stop-color="#30242d"/>
+     <stop offset="1" stop-color="#171219"/>
+    </linearGradient>
+    <linearGradient id="lava" x1="0" y1="0" x2="0" y2="1">
+     <stop stop-color="#fff6a0"/>
+     <stop offset=".28" stop-color="#ff9b1d"/>
+     <stop offset=".68" stop-color="#ef3e0b"/>
+     <stop offset="1" stop-color="#8e160d"/>
+    </linearGradient>
+    <radialGradient id="crater">
+     <stop stop-color="#fff2a0"/>
+     <stop offset=".45" stop-color="#ff8514"/>
+     <stop offset="1" stop-color="#a9230b"/>
+    </radialGradient>
+    <linearGradient id="ridge" x1="0" y1="0" x2="1" y2="1">
+     <stop stop-color="#98818a" stop-opacity=".6"/>
+     <stop offset="1" stop-color="#1b141c" stop-opacity="0"/>
+    </linearGradient>
+   </defs>
+
+   <path d="M12 388 145 154 205 93 267 111 320 55 376 105 438 91 500 160 628 388Z"
+    fill="url(#mountBody)" stroke="#160f16" stroke-width="13" stroke-linejoin="round"/>
+
+   <path d="M42 380 158 175 220 130 260 145 320 83 369 139 423 119 489 184 600 380"
+    fill="none" stroke="url(#ridge)" stroke-width="18"/>
+
+   <path d="M250 111 Q260 145 245 191 Q229 242 204 284 Q193 309 209 327 Q230 309 240 278 Q270 205 282 126Z"
+    fill="url(#lava)" stroke="#2b1110" stroke-width="8"/>
+
+   <path d="M371 115 Q376 160 396 207 Q417 260 430 292 Q443 318 462 324 Q473 299 456 270 Q426 207 404 129Z"
+    fill="url(#lava)" stroke="#2b1110" stroke-width="8"/>
+
+   <path d="M286 70 Q319 43 353 70 L392 106 Q367 133 320 137 Q274 133 246 107Z"
+    fill="#33212a" stroke="#130d12" stroke-width="10"/>
+
+   <ellipse cx="320" cy="105" rx="83" ry="29" fill="#1b1015" stroke="#110b10" stroke-width="10"/>
+   <ellipse cx="320" cy="103" rx="65" ry="19" fill="url(#crater)"/>
+   <ellipse cx="320" cy="103" rx="39" ry="10" fill="#fff08a" opacity=".9"/>
+   <path d="M271 104 Q320 124 369 104" fill="none" stroke="#ffb22b" stroke-width="5" opacity=".8"/>
+   <path d="M320 125 320 170" stroke="#ff6a13" stroke-width="7" opacity=".55" stroke-linecap="round"/>
+  </svg>
+
+  <div class="controls-wrap">
+   <button class="launch" type="button" onclick="launch()" aria-label="화산 폭발 추첨"></button>
+   <button id="rapidBtn" class="rapid-btn" type="button" onclick="toggleAutoRapid()">연사 OFF</button>
+   <button class="reset-btn" type="button" onclick="openSettings()">설정</button>
   </div>
 
-  <div class="log">
-    <h4 class="log-title font-dh">화산암 추첨 기록</h4>
-    <div id="log" class="log-outter"></div>
+ </div>
+
+ <aside class="log-panel">
+  <h2 class="log-title">🔥 화산암 추첨 기록</h2>
+  <div class="log-meta">
+   <span id="countLabel">추첨 0회</span>
+   <span id="rangeLabel">범위 1–30</span>
   </div>
-
-  <div class="reload font-dh" onclick="reload()" title="초기화">↻</div>
-
-  <div class="modal fade" id="modal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content p-3">
-        <div class="modal-header">
-          <h5 class="modal-title font-dh fs-3">화산암 추첨 설정</h5>
-        </div>
-        <div class="modal-body">
-          <form id="option" onsubmit="event.preventDefault(); start();">
-            <div class="d-flex align-items-center justify-content-between">
-              <h5 class="font-dh">추첨 인원/범위 (3~10000)</h5>
-              <input id="txt" name="txt" type="text" placeholder="예: 30" autocomplete="off" />
-            </div>
-            <div id="lb1">숫자를 정확히 입력해 주세요.</div>
-            <div id="lb2">3 이상 10000 이하의 정수를 입력해 주세요.</div>
-
-            <div class="d-flex align-items-center justify-content-between">
-              <h5 class="font-dh">중복 추첨 허용</h5>
-              <div>
-                <input id="chk1" name="chk1" type="checkbox" />
-                <label for="chk1" class="radio-dot"></label>
-              </div>
-            </div>
-
-            <div class="d-flex align-items-center justify-content-between">
-              <h5 class="font-dh">전체 화면 높이 모드</h5>
-              <div>
-                <input id="chk2" name="chk2" type="checkbox" />
-                <label for="chk2" class="radio-dot"></label>
-              </div>
-            </div>
-
-            <div class="d-flex align-items-center justify-content-between">
-              <h5 class="font-dh">연사 모드 (클릭 시 3연발 분화)</h5>
-              <div>
-                <input id="chkRapid" name="chkRapid" type="checkbox" />
-                <label for="chkRapid" class="radio-dot"></label>
-              </div>
-            </div>
-          </form>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-danger font-dh fs-5 px-4" onclick="start()">분화 시작</button>
-        </div>
-      </div>
-    </div>
+  <div id="log" class="log-outter">
+   <div class="empty-log">아직 추첨 기록이 없습니다.</div>
   </div>
+ </aside>
+</div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    'use strict';
+<div id="modal">
+ <div class="modal-card">
+  <h2>🌋 화산암 추첨 설정</h2>
+  <p class="desc">추첨 범위와 방식을 설정한 뒤 분화를 시작하세요.</p>
 
-    var outterEl = document.getElementById('outter');
-    var fieldEl = document.getElementById('field');
-    var volcanoEl = document.getElementById('volcano');
-    var lHillEl = document.getElementById('Lhill');
-    var rHillEl = document.getElementById('Rhill');
-    var numLog = document.getElementById('log');
-    var rapidBtnEl = document.getElementById('rapidBtn');
+  <form id="option">
+   <div class="field-row">
+    <label for="txt">추첨 인원 / 범위 (3~10000)</label>
+    <input id="txt" type="number" min="3" max="10000" value="30" inputmode="numeric">
+   </div>
 
-    var rockPolygons = [
-      'polygon(18% 8%, 54% 3%, 86% 16%, 97% 50%, 84% 86%, 52% 97%, 16% 88%, 3% 54%)',
-      'polygon(22% 5%, 62% 10%, 92% 28%, 95% 66%, 72% 95%, 30% 94%, 5% 72%, 8% 32%)',
-      'polygon(14% 18%, 48% 4%, 82% 12%, 96% 45%, 88% 82%, 58% 96%, 20% 90%, 4% 58%)'
-    ];
+   <div class="field-row">
+    <label for="chk1">중복 추첨 허용</label>
+    <input class="check" id="chk1" type="checkbox">
+   </div>
 
-    function attachHillFallback(imgEl, pathD, fillHex) {
-      if (!imgEl.dataset.triedUnderscore) {
-        imgEl.dataset.triedUnderscore = '1';
-        imgEl.src = imgEl.getAttribute('src').replace(/\s+/g, '_');
-      } else {
-        imgEl.onerror = null;
-        imgEl.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220">' +
-          '<path d="' + pathD + '" fill="' + fillHex + '" stroke="#111" stroke-width="8"/>' +
-          '</svg>'
-        );
-      }
-    }
+   <div class="field-row">
+    <label for="chkRapid">클릭 시 3연발 분화</label>
+    <input class="check" id="chkRapid" type="checkbox">
+   </div>
 
-    lHillEl.onerror = function () { attachHillFallback(lHillEl, 'M0 20 Q340 30 595 215 L0 215 Z', '#2d5a36'); };
-    rHillEl.onerror = function () { attachHillFallback(rHillEl, 'M5 215 Q260 30 600 15 L600 215 Z', '#3d7332'); };
+   <div class="field-row">
+    <label for="chkShake">화면 흔들림 효과</label>
+    <input class="check" id="chkShake" type="checkbox" checked>
+   </div>
 
-    var myModal = new bootstrap.Modal(document.getElementById('modal'), {});
-    myModal.show();
+   <div class="error" id="error">3 이상 10000 이하의 정수를 입력해 주세요.</div>
+   <button class="start-btn" type="submit">분화 시작</button>
+  </form>
+ </div>
+</div>
 
-    var seqArray = [];
-    var isOverlabed = false;
-    var burstPerClick = 1;
-    var cnt = 0;
-    var finishedAnnounced = false;
+<script>
+'use strict';
 
-    var fireQueue = [];
-    var isDrainingQueue = false;
-    var autoRapidTimer = null;
-    var isAutoRapid = false;
-    var activeRocks = [];
+const $ = id => document.getElementById(id);
 
-    function start() {
-      var num = option.txt.value.trim();
-      var chk1 = option.chk1.checked;
-      var chk2 = option.chk2.checked;
-      var chkRapid = option.chkRapid.checked;
+const modal = $('modal');
+const field = $('field');
+const outter = $('outter');
+const volcano = $('volcano');
+const latest = $('latest');
+const logEl = $('log');
 
-      if (num !== '' && num * 0 === 0) {
-        var parsed = Number(num);
-        if (3 <= parsed && parsed <= 10000 && parsed === Math.floor(parsed)) {
-          document.getElementById('lb1').style.display = 'none';
-          document.getElementById('lb2').style.display = 'none';
+let numbers = [];
+let allowRepeat = false;
+let burstPerClick = 1;
+let count = 0;
+let finished = false;
+let queue = [];
+let draining = false;
+let autoTimer = null;
+let autoRapid = false;
+let shakeEnabled = true;
+let history = [];
 
-          seqArray = [];
-          cnt = 0;
-          finishedAnnounced = false;
-          fireQueue = [];
-          clearActiveRocks();
-          numLog.innerHTML = '';
+const polygons = [
+ 'polygon(18% 8%,54% 3%,86% 16%,97% 50%,84% 86%,52% 97%,16% 88%,3% 54%)',
+ 'polygon(22% 5%,62% 10%,92% 28%,95% 66%,72% 95%,30% 94%,5% 72%,8% 32%)',
+ 'polygon(14% 18%,48% 4%,82% 12%,96% 45%,88% 82%,58% 96%,20% 90%,4% 58%)',
+ 'polygon(8% 30%,35% 4%,74% 8%,96% 39%,89% 76%,60% 98%,21% 87%,2% 58%)'
+];
 
-          for (var i = 0; i < parsed; i++) seqArray.push(i + 1);
-          for (var i = 0; i < parsed; i++) {
-            var rand = Math.floor(Math.random() * parsed);
-            var tmp = seqArray[i];
-            seqArray[i] = seqArray[rand];
-            seqArray[rand] = tmp;
-          }
+function openSettings() {
+ stopAutoRapid();
+ modal.classList.remove('hidden');
+}
 
-          isOverlabed = chk1;
-          burstPerClick = chkRapid ? 3 : 1;
+function start(e) {
+ if(e) e.preventDefault();
 
-          if (chk2) {
-            outterEl.className = 'd-flex flex-column justify-content-center vh-100';
-            fieldEl.className = 'my-wmax my-hmax';
-          }
+ const n = Number($('txt').value);
 
-          myModal.hide();
-        } else {
-          document.getElementById('lb1').style.display = 'none';
-          document.getElementById('lb2').style.display = 'block';
-        }
-      } else {
-        document.getElementById('lb1').style.display = 'block';
-        document.getElementById('lb2').style.display = 'none';
-      }
-    }
+ if(!Number.isInteger(n) || n < 3 || n > 10000) {
+  $('error').style.display = 'block';
+  return;
+ }
 
-    function clearActiveRocks() {
-      while (activeRocks.length > 0) {
-        var r = activeRocks.shift();
-        if (r && r.parentNode) r.parentNode.removeChild(r);
-      }
-    }
+ $('error').style.display = 'none';
 
-    function triggerEruptFx() {
-      outterEl.classList.remove('shake');
-      void outterEl.offsetWidth;
-      outterEl.classList.add('shake');
+ numbers = Array.from({length:n},(_,i)=>i+1);
 
-      volcanoEl.classList.remove('erupt');
-      void volcanoEl.offsetWidth;
-      volcanoEl.classList.add('erupt');
+ for(let i=n-1;i>0;i--) {
+  const j = Math.floor(Math.random()*(i+1));
+  [numbers[i],numbers[j]] = [numbers[j],numbers[i]];
+ }
 
-      var flash = document.createElement('div');
-      flash.className = 'crater-flash';
-      fieldEl.appendChild(flash);
-      setTimeout(function () {
-        if (flash.parentNode) flash.parentNode.removeChild(flash);
-      }, 230);
+ allowRepeat = $('chk1').checked;
+ burstPerClick = $('chkRapid').checked ? 3 : 1;
+ shakeEnabled = $('chkShake').checked;
 
-      var lavaConfigs = [
-        { lx: '-38px', ang: '-22deg' },
-        { lx: '38px',  ang: '22deg' }
-      ];
-      for (var i = 0; i < lavaConfigs.length; i++) {
-        var stream = document.createElement('div');
-        stream.className = 'lava-stream';
-        stream.style.setProperty('--lx', lavaConfigs[i].lx);
-        stream.style.setProperty('--ang', lavaConfigs[i].ang);
-        fieldEl.appendChild(stream);
-        setTimeout((function (el) {
-          return function () {
-            if (el.parentNode) el.parentNode.removeChild(el);
-          };
-        })(stream), 460);
-      }
-    }
+ count = 0;
+ finished = false;
+ queue = [];
+ history = [];
 
-    function spawnVolcanoRock(pickedNum, swayPx, rotDeg, polyCss, isFastBurst) {
-      for (var i = 0; i < activeRocks.length; i++) {
-        activeRocks[i].classList.add('is-old');
-      }
+ latest.innerHTML = '';
+ logEl.innerHTML = '<div class="empty-log">아직 추첨 기록이 없습니다.</div>';
 
-      var rock = document.createElement('div');
-      rock.className = 'volcano-rock';
-      rock.style.setProperty('--sway', swayPx + 'px');
-      rock.style.setProperty('--rot', rotDeg + 'deg');
-      rock.style.setProperty('--rock-poly', polyCss);
-      rock.style.setProperty('--pop-dur', isFastBurst ? '0.28s' : '0.38s');
+ $('countLabel').textContent = '추첨 0회';
+ $('rangeLabel').textContent = `범위 1–${n}`;
+ $('status').textContent = `1번부터 ${n}번까지 · 분화 준비 완료`;
 
-      var label = document.createElement('span');
-      label.className = 'rock-label';
-      label.textContent = String(pickedNum);
+ modal.classList.add('hidden');
+}
 
-      var digits = String(pickedNum).length;
-      label.style.fontSize = digits >= 5 ? '2.1rem' : digits === 4 ? '2.7rem' : digits === 3 ? '3.4rem' : '4.2rem';
+$('option').addEventListener('submit',start);
 
-      rock.appendChild(label);
-      fieldEl.appendChild(rock);
-      activeRocks.push(rock);
+function triggerErupt() {
+ if(shakeEnabled) {
+  outter.classList.remove('shake');
+  void outter.offsetWidth;
+  outter.classList.add('shake');
+ }
 
-      while (activeRocks.length > 4) {
-        var oldest = activeRocks.shift();
-        if (oldest && oldest.parentNode) oldest.parentNode.removeChild(oldest);
-      }
-    }
+ volcano.classList.remove('erupt');
+ void volcano.offsetWidth;
+ volcano.classList.add('erupt');
 
-    function fireSingleShot(isFastBurst) {
-      if (seqArray.length === 0) return false;
+ const flash = document.createElement('div');
+ flash.className = 'crater-flash';
+ field.appendChild(flash);
+ setTimeout(()=>flash.remove(),400);
 
-      var picked = null;
-      if (isOverlabed) {
-        picked = seqArray[Math.floor(Math.random() * seqArray.length)];
-      } else if (cnt < seqArray.length) {
-        picked = seqArray[cnt];
-      } else {
-        if (!finishedAnnounced) {
-          numLog.innerHTML += '<div class="log-inner font-dh">모든 화산암이 분출되었습니다.</div>';
-          numLog.scrollTop = numLog.scrollHeight;
-          finishedAnnounced = true;
-        }
-        stopAutoRapid();
-        return false;
-      }
+ [
+  {x:'-48px',a:'-24deg'},
+  {x:'48px',a:'24deg'}
+ ].forEach(c=>{
+  const s = document.createElement('div');
+  s.className = 'lava-stream';
+  s.style.setProperty('--lx',c.x);
+  s.style.setProperty('--ang',c.a);
+  field.appendChild(s);
+  setTimeout(()=>s.remove(),650);
+ });
 
-      var shotNumber = cnt + 1;
-      cnt++;
+ for(let i=0;i<22;i++) {
+  const p = document.createElement('i');
+  p.className = 'particle';
 
-      var swayList = [0, -110, 110, -65, 65];
-      var rotList = [0, -14, 14, -9, 9];
-      var idx = (shotNumber - 1) % swayList.length;
-      var sway = isFastBurst ? swayList[idx] : 0;
-      var rot = isFastBurst ? rotList[idx] : ((shotNumber % 2 === 0 ? 1 : -1) * 5);
-      var polyCss = rockPolygons[shotNumber % rockPolygons.length];
+  const angle = Math.random()*Math.PI*2;
+  const dist = 70+Math.random()*170;
 
-      triggerEruptFx();
-      spawnVolcanoRock(picked, sway, rot, polyCss, isFastBurst);
+  p.style.setProperty('--dx',Math.cos(angle)*dist+'px');
+  p.style.setProperty('--dy',-Math.abs(Math.sin(angle)*dist)-30+'px');
+  p.style.setProperty('--size',(3+Math.random()*7)+'px');
+  p.style.setProperty('--dur',(.45+Math.random()*.55)+'s');
+  p.style.setProperty('--color',Math.random()>.5?'#ffcf43':'#ff5b19');
 
-      numLog.innerHTML +=
-        '<div class="log-inner d-flex justify-content-between font-dh">' +
-        '<p class="m-0">[' + shotNumber + '] : </p>' +
-        '<p class="m-0">' + picked + '번</p>' +
-        '</div>';
-      numLog.scrollTop = numLog.scrollHeight;
-      return true;
-    }
+  field.appendChild(p);
+  setTimeout(()=>p.remove(),1100);
+ }
+}
 
-    function drainQueue() {
-      if (isDrainingQueue) return;
-      isDrainingQueue = true;
+function spawnRock(num,shot,fast) {
+ [...latest.children].forEach(el=>el.classList.add('is-old'));
 
-      function step() {
-        if (fireQueue.length === 0) {
-          isDrainingQueue = false;
-          return;
-        }
-        var item = fireQueue.shift();
-        fireSingleShot(item.fast);
+ const rock = document.createElement('div');
+ rock.className = 'volcano-rock';
 
-        if (fireQueue.length > 0) {
-          setTimeout(step, 110);
-        } else {
-          isDrainingQueue = false;
-        }
-      }
+ const sway = fast
+  ? [0,-105,105,-65,65][(shot-1)%5]
+  : 0;
 
-      step();
-    }
+ const rot = fast
+  ? [-12,12,-8,8,0][(shot-1)%5]
+  : (shot%2 ? -5 : 5);
 
-    function launch() {
-      var count = burstPerClick > 1 ? burstPerClick : 1;
-      for (var i = 0; i < count; i++) {
-        fireQueue.push({ fast: count > 1 || fireQueue.length > 0 });
-      }
-      drainQueue();
-    }
+ rock.style.setProperty('--sway',sway+'px');
+ rock.style.setProperty('--rot',rot+'deg');
+ rock.style.setProperty('--rock-poly',polygons[shot%polygons.length]);
 
-    function toggleAutoRapid() {
-      if (isAutoRapid) {
-        stopAutoRapid();
-      } else {
-        isAutoRapid = true;
-        rapidBtnEl.textContent = '연사 ON';
-        rapidBtnEl.classList.add('active');
-        fireQueue.push({ fast: true });
-        drainQueue();
-        autoRapidTimer = setInterval(function () {
-          fireQueue.push({ fast: true });
-          drainQueue();
-        }, 180);
-      }
-    }
+ const label = document.createElement('span');
+ label.className = 'rock-label';
+ label.textContent = String(num);
 
-    function stopAutoRapid() {
-      isAutoRapid = false;
-      if (autoRapidTimer) {
-        clearInterval(autoRapidTimer);
-        autoRapidTimer = null;
-      }
-      if (rapidBtnEl) {
-        rapidBtnEl.textContent = '연사 OFF';
-        rapidBtnEl.classList.remove('active');
-      }
-    }
+ if(String(num).length>=5) {
+  label.style.fontSize='clamp(24px,4vw,42px)';
+ } else if(String(num).length===4) {
+  label.style.fontSize='clamp(29px,5vw,50px)';
+ }
 
-    function reload() {
-      window.location.reload();
-    }
-  </script>
+ rock.appendChild(label);
+ latest.appendChild(rock);
+
+ while(latest.children.length>4) {
+  latest.firstElementChild.remove();
+ }
+}
+
+function addLog(shot,num) {
+ if(history.length===0) logEl.innerHTML='';
+
+ history.push({shot,num});
+
+ const row = document.createElement('div');
+ row.className = 'log-inner';
+
+ const left = document.createElement('span');
+ left.textContent = `[${shot}]`;
+
+ const right = document.createElement('strong');
+ right.textContent = `${num}번`;
+
+ row.append(left,right);
+ logEl.appendChild(row);
+ logEl.scrollTop = logEl.scrollHeight;
+
+ $('countLabel').textContent = `추첨 ${shot}회`;
+}
+
+function fireSingle(fast) {
+ if(numbers.length===0 && !allowRepeat) {
+  if(!finished) {
+   $('status').textContent = '🎉 모든 번호가 추첨되었습니다!';
+
+   const done = document.createElement('div');
+   done.className = 'log-inner';
+   done.textContent = '모든 번호가 분출되었습니다.';
+
+   logEl.appendChild(done);
+   finished = true;
+  }
+
+  stopAutoRapid();
+  return false;
+ }
+
+ let picked;
+
+ if(allowRepeat) {
+  picked = Math.floor(Math.random()*Number($('txt').value))+1;
+ } else {
+  picked = numbers.pop();
+ }
+
+ const shot = ++count;
+
+ triggerErupt();
+ spawnRock(picked,shot,fast);
+ addLog(shot,picked);
+
+ $('status').textContent =
+  `${picked}번 화산암 분출! · ${
+   allowRepeat ? '중복 허용' : `남은 번호 ${numbers.length}개`
+  }`;
+
+ return true;
+}
+
+function drainQueue() {
+ if(draining) return;
+
+ draining = true;
+
+ const step = () => {
+  if(!queue.length) {
+   draining = false;
+   return;
+  }
+
+  const item = queue.shift();
+  fireSingle(item.fast);
+
+  if(queue.length) {
+   setTimeout(step,145);
+  } else {
+   draining = false;
+  }
+ };
+
+ step();
+}
+
+function launch() {
+ if(!modal.classList.contains('hidden')) return;
+
+ for(let i=0;i<burstPerClick;i++) {
+  queue.push({
+   fast:burstPerClick>1 || queue.length>0
+  });
+ }
+
+ drainQueue();
+}
+
+function toggleAutoRapid() {
+ if(autoRapid) {
+  stopAutoRapid();
+  return;
+ }
+
+ autoRapid = true;
+ $('rapidBtn').textContent = '연사 ON';
+ $('rapidBtn').classList.add('active');
+
+ queue.push({fast:true});
+ drainQueue();
+
+ autoTimer = setInterval(()=>{
+  if(!allowRepeat && numbers.length===0) {
+   stopAutoRapid();
+   return;
+  }
+
+  queue.push({fast:true});
+  drainQueue();
+ },430);
+}
+
+function stopAutoRapid() {
+ autoRapid = false;
+
+ if(autoTimer) {
+  clearInterval(autoTimer);
+  autoTimer = null;
+ }
+
+ $('rapidBtn').textContent = '연사 OFF';
+ $('rapidBtn').classList.remove('active');
+}
+
+document.addEventListener('keydown',e=>{
+ if(e.code==='Space' && modal.classList.contains('hidden')) {
+  e.preventDefault();
+  launch();
+ }
+
+ if(e.key==='Escape' && !modal.classList.contains('hidden')) {
+  modal.classList.add('hidden');
+ }
+});
+</script>
+
 </body>
 </html>
