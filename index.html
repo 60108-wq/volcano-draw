@@ -10,15 +10,24 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
       overflow: hidden;
+      background: linear-gradient(180deg, #24192e 0%, #5c2838 48%, #c95b2b 84%, #f09d49 100%);
     }
 
-    #outter {
+    #outter,
+    .my-hmin,
+    .my-hmax,
+    .vh-100 {
       position: relative;
-      width: 100vw;
-      height: 100vh;
+      width: 100% !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
       overflow: hidden;
       user-select: none;
       will-change: transform;
@@ -36,11 +45,12 @@
       100% { transform: translate3d(0, 0, 0); }
     }
 
-    /* 화산 분화 하늘 배경 (화면 꽉 채움) */
     #field {
       position: relative;
-      width: 100%;
-      height: 100%;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
       overflow: hidden;
       background: linear-gradient(180deg, #24192e 0%, #5c2838 48%, #c95b2b 84%, #f09d49 100%);
     }
@@ -50,8 +60,6 @@
     }
 
     .my-wmax { width: 100%; }
-    .my-hmax { height: 100%; }
-    .my-hmin { width: 100vw; height: 100vh; }
 
     #option div {
       min-height: 46px;
@@ -83,7 +91,6 @@
       border: 6px rgb(215, 67, 11) solid;
     }
 
-    /* 좌우 언덕 */
     #Lhill {
       position: absolute;
       bottom: -8px;
@@ -106,7 +113,6 @@
       filter: hue-rotate(-28deg) saturate(0.75) brightness(0.72);
     }
 
-    /* 중앙 화산 봉우리 & 분화구 */
     #volcano {
       position: absolute;
       bottom: -8px;
@@ -131,7 +137,6 @@
       100% { transform: translate3d(-50%, 0, 0) scale3d(1, 1, 1); }
     }
 
-    /* 솟구쳐 흐르는 용암 줄기 (가벼운 단일/소수 요소) */
     .lava-stream {
       position: absolute;
       left: 50%;
@@ -162,7 +167,6 @@
       }
     }
 
-    /* 분화구 폭발 섬광 */
     .crater-flash {
       position: absolute;
       left: 50%;
@@ -182,16 +186,13 @@
       100% { opacity: 0;    transform: translate3d(-50%, 50%, 0) scale3d(1.5, 1.25, 1); }
     }
 
-    /* 울퉁불퉁 각진 화산암 */
     .volcano-rock {
       position: absolute;
       left: 50%;
       bottom: 28%;
       width: 178px;
       height: 170px;
-      background:
-        linear-gradient(145deg, #63555b 0%, #34292e 48%, #181215 100%);
-      box-shadow: inset 0 0 0 4px #ff5500;
+      background: linear-gradient(145deg, #63555b 0%, #34292e 48%, #181215 100%);
       clip-path: var(--rock-poly);
       display: flex;
       align-items: center;
@@ -203,7 +204,6 @@
       animation: rockLaunch var(--pop-dur, 0.38s) cubic-bezier(0.2, 1.32, 0.35, 1) forwards;
     }
 
-    /* 각진 용암 테두리 강조 */
     .volcano-rock::before {
       content: "";
       position: absolute;
@@ -257,7 +257,6 @@
       transition: transform 0.2s ease, opacity 0.2s ease;
     }
 
-    /* 하단 버튼 */
     .controls-wrap {
       position: absolute;
       top: 88%;
@@ -305,7 +304,6 @@
       color: #fff;
     }
 
-    /* 로그 & 초기화 */
     .font-dh { font-family: 'Do Hyeon', sans-serif; }
 
     .log {
@@ -556,7 +554,7 @@
       }
     }
 
-    function triggerEruptFx(shotNumber) {
+    function triggerEruptFx() {
       outterEl.classList.remove('shake');
       void outterEl.offsetWidth;
       outterEl.classList.add('shake');
@@ -572,7 +570,6 @@
         if (flash.parentNode) flash.parentNode.removeChild(flash);
       }, 230);
 
-      // 용암 줄기 2개 분출
       var lavaConfigs = [
         { lx: '-38px', ang: '-22deg' },
         { lx: '38px',  ang: '22deg' }
@@ -648,7 +645,7 @@
       var rot = isFastBurst ? rotList[idx] : ((shotNumber % 2 === 0 ? 1 : -1) * 5);
       var polyCss = rockPolygons[shotNumber % rockPolygons.length];
 
-      triggerEruptFx(shotNumber);
+      triggerEruptFx();
       spawnVolcanoRock(picked, sway, rot, polyCss, isFastBurst);
 
       numLog.innerHTML +=
