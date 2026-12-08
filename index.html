@@ -7,18 +7,42 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet" />
   <style>
-    #outter {
-      position: relative;
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
       overflow: hidden;
-      user-select: none;
     }
 
-    /* 화산 분화 하늘 배경 */
+    #outter {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+      will-change: transform;
+    }
+
+    #outter.shake {
+      animation: screenShake 0.22s ease-out;
+    }
+
+    @keyframes screenShake {
+      0%   { transform: translate3d(0, 0, 0); }
+      25%  { transform: translate3d(-6px, 4px, 0); }
+      50%  { transform: translate3d(6px, -4px, 0); }
+      75%  { transform: translate3d(-4px, -2px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    /* 화산 분화 하늘 배경 (화면 꽉 채움) */
     #field {
       position: relative;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
-      min-height: 600px;
-      background: linear-gradient(180deg, #24192e 0%, #5c2838 48%, #c95b2b 85%, #f09d49 100%);
+      background: linear-gradient(180deg, #24192e 0%, #5c2838 48%, #c95b2b 84%, #f09d49 100%);
     }
 
     #modal div div div {
@@ -27,7 +51,7 @@
 
     .my-wmax { width: 100%; }
     .my-hmax { height: 100%; }
-    .my-hmin { height: 600px; }
+    .my-hmin { width: 100vw; height: 100vh; }
 
     #option div {
       min-height: 46px;
@@ -59,7 +83,7 @@
       border: 6px rgb(215, 67, 11) solid;
     }
 
-    /* 좌우 언덕 (기존 에셋 활용) */
+    /* 좌우 언덕 */
     #Lhill {
       position: absolute;
       bottom: -8px;
@@ -87,9 +111,9 @@
       position: absolute;
       bottom: -8px;
       left: 50%;
-      width: 340px;
-      height: 215px;
-      max-width: 70vw;
+      width: 360px;
+      height: 225px;
+      max-width: 72vw;
       z-index: 5;
       pointer-events: none;
       transform: translate3d(-50%, 0, 0);
@@ -102,20 +126,51 @@
     }
 
     @keyframes volcanoErupt {
-      0%   { transform: translate3d(-50%, 5px, 0) scale3d(1.07, 0.88, 1); }
-      55%  { transform: translate3d(-50%, -3px, 0) scale3d(0.97, 1.04, 1); }
+      0%   { transform: translate3d(-50%, 6px, 0) scale3d(1.08, 0.86, 1); }
+      55%  { transform: translate3d(-50%, -3px, 0) scale3d(0.97, 1.05, 1); }
       100% { transform: translate3d(-50%, 0, 0) scale3d(1, 1, 1); }
     }
 
-    /* 분화구 마그마 섬광 (단일 가벼운 요소) */
+    /* 솟구쳐 흐르는 용암 줄기 (가벼운 단일/소수 요소) */
+    .lava-stream {
+      position: absolute;
+      left: 50%;
+      bottom: 24%;
+      width: 22px;
+      height: 120px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fff275 0%, #ff7300 50%, #c41600 100%);
+      border: 2px solid #180904;
+      z-index: 4;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: lavaFlowOut 0.45s ease-out forwards;
+    }
+
+    @keyframes lavaFlowOut {
+      0% {
+        opacity: 0.95;
+        transform: translate3d(-50%, 0, 0) rotate(var(--ang, 0deg)) scaleY(0.25);
+      }
+      45% {
+        opacity: 1;
+        transform: translate3d(var(--lx, 0px), -25px, 0) rotate(var(--ang, 0deg)) scaleY(1.05);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--lx, 0px), 35px, 0) rotate(var(--ang, 0deg)) scaleY(0.75);
+      }
+    }
+
+    /* 분화구 폭발 섬광 */
     .crater-flash {
       position: absolute;
       left: 50%;
       bottom: 29%;
-      width: 150px;
-      height: 75px;
+      width: 160px;
+      height: 80px;
       border-radius: 50%;
-      background: radial-gradient(circle, #fff3a1 0%, #ff6a00 55%, rgba(255, 40, 0, 0) 78%);
+      background: radial-gradient(circle, #fff6b3 0%, #ff6a00 55%, rgba(255, 40, 0, 0) 78%);
       z-index: 6;
       pointer-events: none;
       will-change: transform, opacity;
@@ -124,20 +179,20 @@
 
     @keyframes craterBurst {
       0%   { opacity: 0.95; transform: translate3d(-50%, 50%, 0) scale3d(0.4, 0.4, 1); }
-      100% { opacity: 0;    transform: translate3d(-50%, 50%, 0) scale3d(1.45, 1.25, 1); }
+      100% { opacity: 0;    transform: translate3d(-50%, 50%, 0) scale3d(1.5, 1.25, 1); }
     }
 
-    /* 추첨 화산암 (현무암 + 용암 테두리) */
+    /* 울퉁불퉁 각진 화산암 */
     .volcano-rock {
       position: absolute;
       left: 50%;
       bottom: 28%;
-      width: 172px;
-      height: 164px;
-      border-radius: 46% 54% 43% 57% / 52% 44% 56% 48%;
-      background: radial-gradient(circle at 35% 30%, #564c52 0%, #2c2429 58%, #161114 100%);
-      border: 4px solid #ff5500;
-      box-shadow: inset 0 0 18px rgba(255, 85, 0, 0.55);
+      width: 178px;
+      height: 170px;
+      background:
+        linear-gradient(145deg, #63555b 0%, #34292e 48%, #181215 100%);
+      box-shadow: inset 0 0 0 4px #ff5500;
+      clip-path: var(--rock-poly);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -145,7 +200,26 @@
       pointer-events: none;
       will-change: transform, opacity;
       transform: translate3d(var(--sway, 0px), -180px, 0) rotate(var(--rot, 0deg)) scale3d(1, 1, 1);
-      animation: rockLaunch var(--pop-dur, 0.4s) cubic-bezier(0.2, 1.32, 0.35, 1) forwards;
+      animation: rockLaunch var(--pop-dur, 0.38s) cubic-bezier(0.2, 1.32, 0.35, 1) forwards;
+    }
+
+    /* 각진 용암 테두리 강조 */
+    .volcano-rock::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #ff5900;
+      clip-path: var(--rock-poly);
+      z-index: -1;
+    }
+
+    .volcano-rock::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      background: radial-gradient(circle at 32% 28%, #5b4d53 0%, #2d2227 60%, #151013 100%);
+      clip-path: var(--rock-poly);
+      z-index: -1;
     }
 
     .volcano-rock .rock-label {
@@ -165,7 +239,7 @@
     @keyframes rockLaunch {
       0% {
         opacity: 0.3;
-        transform: translate3d(0px, 12px, 0) rotate(0deg) scale3d(0.25, 0.25, 1);
+        transform: translate3d(0px, 14px, 0) rotate(0deg) scale3d(0.25, 0.25, 1);
       }
       65% {
         opacity: 1;
@@ -293,12 +367,11 @@
   </style>
 </head>
 <body>
-  <div id="outter" class="my-wmax my-hmin">
+  <div id="outter" class="my-hmin">
     <div id="field" class="my-wmax my-hmax">
       <img id="Lhill" src="hill left.png" alt="" />
       <img id="Rhill" src="hill right.png" alt="" />
 
-      <!-- 대포 대신 화산 봉우리 & 분화구 -->
       <svg id="volcano" viewBox="0 0 360 220" aria-hidden="true">
         <defs>
           <linearGradient id="volcanoBody" x1="0" y1="0" x2="0" y2="1">
@@ -312,12 +385,9 @@
             <stop offset="100%" stop-color="#c91800" />
           </linearGradient>
         </defs>
-        <!-- 화산 본체 -->
         <path d="M12 215 L125 32 L235 32 L348 215 Z" fill="url(#volcanoBody)" stroke="#110a0c" stroke-width="7" stroke-linejoin="round" />
-        <!-- 분화구 입구 & 끓는 용암 -->
         <ellipse cx="180" cy="34" rx="56" ry="13" fill="#ff5500" stroke="#110a0c" stroke-width="6" />
         <ellipse cx="180" cy="35" rx="41" ry="8" fill="#ffd000" />
-        <!-- 흘러내리는 용암 줄기 -->
         <path d="M144 41 Q136 88 122 130 Q116 146 125 156 Q134 146 138 128 Q147 86 154 44 Z" fill="url(#lavaFlow)" />
         <path d="M214 41 Q224 94 238 142 Q243 156 234 164 Q225 154 222 136 Q213 90 205 44 Z" fill="url(#lavaFlow)" />
       </svg>
@@ -387,12 +457,19 @@
   <script>
     'use strict';
 
+    var outterEl = document.getElementById('outter');
     var fieldEl = document.getElementById('field');
     var volcanoEl = document.getElementById('volcano');
     var lHillEl = document.getElementById('Lhill');
     var rHillEl = document.getElementById('Rhill');
     var numLog = document.getElementById('log');
     var rapidBtnEl = document.getElementById('rapidBtn');
+
+    var rockPolygons = [
+      'polygon(18% 8%, 54% 3%, 86% 16%, 97% 50%, 84% 86%, 52% 97%, 16% 88%, 3% 54%)',
+      'polygon(22% 5%, 62% 10%, 92% 28%, 95% 66%, 72% 95%, 30% 94%, 5% 72%, 8% 32%)',
+      'polygon(14% 18%, 48% 4%, 82% 12%, 96% 45%, 88% 82%, 58% 96%, 20% 90%, 4% 58%)'
+    ];
 
     function attachHillFallback(imgEl, pathD, fillHex) {
       if (!imgEl.dataset.triedUnderscore) {
@@ -457,10 +534,8 @@
           burstPerClick = chkRapid ? 3 : 1;
 
           if (chk2) {
-            var outter = document.getElementById('outter');
-            var inner = document.getElementById('field');
-            outter.className = 'd-flex flex-column justify-content-center vh-100';
-            inner.className = 'my-wmax my-hmax';
+            outterEl.className = 'd-flex flex-column justify-content-center vh-100';
+            fieldEl.className = 'my-wmax my-hmax';
           }
 
           myModal.hide();
@@ -481,7 +556,11 @@
       }
     }
 
-    function triggerEruptFx() {
+    function triggerEruptFx(shotNumber) {
+      outterEl.classList.remove('shake');
+      void outterEl.offsetWidth;
+      outterEl.classList.add('shake');
+
       volcanoEl.classList.remove('erupt');
       void volcanoEl.offsetWidth;
       volcanoEl.classList.add('erupt');
@@ -492,9 +571,27 @@
       setTimeout(function () {
         if (flash.parentNode) flash.parentNode.removeChild(flash);
       }, 230);
+
+      // 용암 줄기 2개 분출
+      var lavaConfigs = [
+        { lx: '-38px', ang: '-22deg' },
+        { lx: '38px',  ang: '22deg' }
+      ];
+      for (var i = 0; i < lavaConfigs.length; i++) {
+        var stream = document.createElement('div');
+        stream.className = 'lava-stream';
+        stream.style.setProperty('--lx', lavaConfigs[i].lx);
+        stream.style.setProperty('--ang', lavaConfigs[i].ang);
+        fieldEl.appendChild(stream);
+        setTimeout((function (el) {
+          return function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          };
+        })(stream), 460);
+      }
     }
 
-    function spawnVolcanoRock(pickedNum, swayPx, rotDeg, isFastBurst) {
+    function spawnVolcanoRock(pickedNum, swayPx, rotDeg, polyCss, isFastBurst) {
       for (var i = 0; i < activeRocks.length; i++) {
         activeRocks[i].classList.add('is-old');
       }
@@ -503,7 +600,8 @@
       rock.className = 'volcano-rock';
       rock.style.setProperty('--sway', swayPx + 'px');
       rock.style.setProperty('--rot', rotDeg + 'deg');
-      rock.style.setProperty('--pop-dur', isFastBurst ? '0.28s' : '0.4s');
+      rock.style.setProperty('--rock-poly', polyCss);
+      rock.style.setProperty('--pop-dur', isFastBurst ? '0.28s' : '0.38s');
 
       var label = document.createElement('span');
       label.className = 'rock-label';
@@ -548,9 +646,10 @@
       var idx = (shotNumber - 1) % swayList.length;
       var sway = isFastBurst ? swayList[idx] : 0;
       var rot = isFastBurst ? rotList[idx] : ((shotNumber % 2 === 0 ? 1 : -1) * 5);
+      var polyCss = rockPolygons[shotNumber % rockPolygons.length];
 
-      triggerEruptFx();
-      spawnVolcanoRock(picked, sway, rot, isFastBurst);
+      triggerEruptFx(shotNumber);
+      spawnVolcanoRock(picked, sway, rot, polyCss, isFastBurst);
 
       numLog.innerHTML +=
         '<div class="log-inner d-flex justify-content-between font-dh">' +
