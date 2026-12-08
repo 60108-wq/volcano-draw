@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>대포 번호 추첨기</title>
+  <title>화산암 번호 추첨기</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet" />
   <style>
@@ -13,11 +13,12 @@
       user-select: none;
     }
 
+    /* 화산 분화 하늘 배경 */
     #field {
       position: relative;
       overflow: hidden;
       min-height: 600px;
-      background: linear-gradient(180deg, #4b79d6 0%, #89b4ff 62%, #e6f2ff 100%);
+      background: linear-gradient(180deg, #24192e 0%, #5c2838 48%, #c95b2b 85%, #f09d49 100%);
     }
 
     #modal div div div {
@@ -55,37 +56,40 @@
       vertical-align: middle;
     }
     input:checked + label.radio-dot {
-      border: 6px rgb(11, 94, 215) solid;
+      border: 6px rgb(215, 67, 11) solid;
     }
 
-    /* 언덕 & 대포 (가벼운 transform 전용) */
+    /* 좌우 언덕 (기존 에셋 활용) */
     #Lhill {
       position: absolute;
       bottom: -8px;
       left: -10px;
-      height: 28%;
-      max-width: 45%;
+      height: 26%;
+      max-width: 44%;
       z-index: 3;
       pointer-events: none;
+      filter: hue-rotate(-28deg) saturate(0.75) brightness(0.72);
     }
 
     #Rhill {
       position: absolute;
       bottom: -8px;
       right: -10px;
-      height: 28%;
-      max-width: 45%;
+      height: 26%;
+      max-width: 44%;
       z-index: 3;
       pointer-events: none;
+      filter: hue-rotate(-28deg) saturate(0.75) brightness(0.72);
     }
 
-    #cannon {
+    /* 중앙 화산 봉우리 & 분화구 */
+    #volcano {
       position: absolute;
-      bottom: -10px;
+      bottom: -8px;
       left: 50%;
-      width: 15%;
-      height: 30%;
-      min-width: 200px;
+      width: 340px;
+      height: 215px;
+      max-width: 70vw;
       z-index: 5;
       pointer-events: none;
       transform: translate3d(-50%, 0, 0);
@@ -93,88 +97,89 @@
       will-change: transform;
     }
 
-    #cannon.recoil {
-      animation: cannonRecoil 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    #volcano.erupt {
+      animation: volcanoErupt 0.24s cubic-bezier(0.2, 1.3, 0.35, 1);
     }
 
-    @keyframes cannonRecoil {
-      0%   { transform: translate3d(-50%, 8px, 0) scale3d(1.08, 0.85, 1); }
-      50%  { transform: translate3d(-50%, -3px, 0) scale3d(0.96, 1.05, 1); }
+    @keyframes volcanoErupt {
+      0%   { transform: translate3d(-50%, 5px, 0) scale3d(1.07, 0.88, 1); }
+      55%  { transform: translate3d(-50%, -3px, 0) scale3d(0.97, 1.04, 1); }
       100% { transform: translate3d(-50%, 0, 0) scale3d(1, 1, 1); }
     }
 
-    /* 가벼운 포구 섬광 (단일 요소) */
-    .muzzle-flash {
+    /* 분화구 마그마 섬광 (단일 가벼운 요소) */
+    .crater-flash {
       position: absolute;
       left: 50%;
-      bottom: 24%;
-      width: 110px;
-      height: 110px;
+      bottom: 29%;
+      width: 150px;
+      height: 75px;
       border-radius: 50%;
-      background: radial-gradient(circle, #fffbe0 0%, #ffd000 55%, rgba(255, 110, 0, 0) 75%);
+      background: radial-gradient(circle, #fff3a1 0%, #ff6a00 55%, rgba(255, 40, 0, 0) 78%);
       z-index: 6;
       pointer-events: none;
       will-change: transform, opacity;
-      animation: quickFlash 0.18s ease-out forwards;
+      animation: craterBurst 0.22s ease-out forwards;
     }
 
-    @keyframes quickFlash {
-      0%   { opacity: 0.95; transform: translate3d(-50%, 50%, 0) scale3d(0.35, 0.35, 1); }
-      100% { opacity: 0;    transform: translate3d(-50%, 50%, 0) scale3d(1.35, 1.35, 1); }
+    @keyframes craterBurst {
+      0%   { opacity: 0.95; transform: translate3d(-50%, 50%, 0) scale3d(0.4, 0.4, 1); }
+      100% { opacity: 0;    transform: translate3d(-50%, 50%, 0) scale3d(1.45, 1.25, 1); }
     }
 
-    /* 공 애니메이션 (transform + opacity만 사용) */
-    .drawn-ball {
+    /* 추첨 화산암 (현무암 + 용암 테두리) */
+    .volcano-rock {
       position: absolute;
       left: 50%;
-      bottom: 24%;
-      width: 164px;
+      bottom: 28%;
+      width: 172px;
       height: 164px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 28%, #8aff66 0%, #17d40c 52%, #0b6e05 100%);
-      border: 4px solid #111;
+      border-radius: 46% 54% 43% 57% / 52% 44% 56% 48%;
+      background: radial-gradient(circle at 35% 30%, #564c52 0%, #2c2429 58%, #161114 100%);
+      border: 4px solid #ff5500;
+      box-shadow: inset 0 0 18px rgba(255, 85, 0, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 7;
       pointer-events: none;
       will-change: transform, opacity;
-      transform: translate3d(var(--sway, 0px), -180px, 0) scale3d(1, 1, 1);
-      animation: ballPop var(--pop-dur, 0.38s) cubic-bezier(0.2, 1.32, 0.35, 1) forwards;
+      transform: translate3d(var(--sway, 0px), -180px, 0) rotate(var(--rot, 0deg)) scale3d(1, 1, 1);
+      animation: rockLaunch var(--pop-dur, 0.4s) cubic-bezier(0.2, 1.32, 0.35, 1) forwards;
     }
 
-    .drawn-ball .ball-label {
+    .volcano-rock .rock-label {
       font-family: 'Do Hyeon', sans-serif;
-      color: #fff200;
+      color: #ffd000;
       text-shadow:
-        0 3px 0 #111,
-        -2px -2px 0 #111,
-        2px -2px 0 #111,
-        -2px 2px 0 #111,
-        2px 2px 0 #111;
+        0 3px 0 #140905,
+        -2px -2px 0 #140905,
+        2px -2px 0 #140905,
+        -2px 2px 0 #140905,
+        2px 2px 0 #140905;
       line-height: 1;
-      padding: 0 8px;
+      padding: 0 10px;
       white-space: nowrap;
     }
 
-    @keyframes ballPop {
+    @keyframes rockLaunch {
       0% {
-        opacity: 0.25;
-        transform: translate3d(0px, 0px, 0) scale3d(0.25, 0.25, 1);
+        opacity: 0.3;
+        transform: translate3d(0px, 12px, 0) rotate(0deg) scale3d(0.25, 0.25, 1);
       }
       65% {
         opacity: 1;
-        transform: translate3d(var(--sway, 0px), -205px, 0) scale3d(1.08, 1.08, 1);
+        transform: translate3d(var(--sway, 0px), -208px, 0) rotate(var(--rot, 0deg)) scale3d(1.08, 1.08, 1);
       }
       100% {
         opacity: 1;
-        transform: translate3d(var(--sway, 0px), -180px, 0) scale3d(1, 1, 1);
+        transform: translate3d(var(--sway, 0px), -180px, 0) rotate(var(--rot, 0deg)) scale3d(1, 1, 1);
       }
     }
 
-    .drawn-ball.is-old {
+    .volcano-rock.is-old {
       opacity: 0.45;
-      transform: translate3d(var(--sway, 0px), -180px, 0) scale3d(0.82, 0.82, 1);
+      transform: translate3d(var(--sway, 0px), -180px, 0) rotate(var(--rot, 0deg)) scale3d(0.82, 0.82, 1);
       transition: transform 0.2s ease, opacity 0.2s ease;
     }
 
@@ -195,17 +200,17 @@
       height: 8vh;
       min-width: 58px;
       min-height: 58px;
-      background: radial-gradient(circle at 35% 30%, #ffff80 0%, #ffd900 72%, #e6b800 100%);
-      border: 3px solid #111;
+      background: radial-gradient(circle at 35% 30%, #ff9d3b 0%, #ff4500 72%, #b81d00 100%);
+      border: 3px solid #180c08;
       border-radius: 50%;
-      box-shadow: 0 4px 0 #111;
+      box-shadow: 0 4px 0 #180c08;
       cursor: pointer;
       transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
 
     .launch:active {
       transform: translate3d(0, 3px, 0);
-      box-shadow: 0 1px 0 #111;
+      box-shadow: 0 1px 0 #180c08;
     }
 
     .rapid-btn {
@@ -213,16 +218,16 @@
       font-size: 1rem;
       padding: 8px 14px;
       border-radius: 999px;
-      border: 2.5px solid #111;
-      background: #ffffff;
-      color: #111;
-      box-shadow: 0 3px 0 #111;
+      border: 2.5px solid #180c08;
+      background: #fff4e8;
+      color: #180c08;
+      box-shadow: 0 3px 0 #180c08;
       cursor: pointer;
       white-space: nowrap;
     }
 
     .rapid-btn.active {
-      background: #ff5722;
+      background: #ff3d00;
       color: #fff;
     }
 
@@ -235,8 +240,8 @@
       right: 5rem;
       width: 270px;
       height: 480px;
-      background-color: rgba(255, 255, 255, 0.88);
-      border: 2.5px solid #111;
+      background-color: rgba(255, 250, 244, 0.9);
+      border: 2.5px solid #180c08;
       border-radius: 16px;
       z-index: 20;
     }
@@ -246,7 +251,7 @@
       margin: 0;
       padding: 16px;
       text-align: center;
-      border-bottom: 1.5px solid rgba(0, 0, 0, 0.12);
+      border-bottom: 1.5px solid rgba(24, 12, 8, 0.15);
     }
 
     .log-outter {
@@ -269,11 +274,13 @@
       right: 5rem;
       margin: 0;
       font-size: 2rem;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
       z-index: 20;
       cursor: pointer;
     }
 
-    .reload:hover { color: red; }
+    .reload:hover { color: #ff5500; }
 
     @media screen and (max-width: 992px) {
       .log { display: none; }
@@ -290,17 +297,40 @@
     <div id="field" class="my-wmax my-hmax">
       <img id="Lhill" src="hill left.png" alt="" />
       <img id="Rhill" src="hill right.png" alt="" />
-      <img id="cannon" src="cannon.png" alt="" />
+
+      <!-- 대포 대신 화산 봉우리 & 분화구 -->
+      <svg id="volcano" viewBox="0 0 360 220" aria-hidden="true">
+        <defs>
+          <linearGradient id="volcanoBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#47383d" />
+            <stop offset="55%" stop-color="#2d2126" />
+            <stop offset="100%" stop-color="#191114" />
+          </linearGradient>
+          <linearGradient id="lavaFlow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff066" />
+            <stop offset="45%" stop-color="#ff6a00" />
+            <stop offset="100%" stop-color="#c91800" />
+          </linearGradient>
+        </defs>
+        <!-- 화산 본체 -->
+        <path d="M12 215 L125 32 L235 32 L348 215 Z" fill="url(#volcanoBody)" stroke="#110a0c" stroke-width="7" stroke-linejoin="round" />
+        <!-- 분화구 입구 & 끓는 용암 -->
+        <ellipse cx="180" cy="34" rx="56" ry="13" fill="#ff5500" stroke="#110a0c" stroke-width="6" />
+        <ellipse cx="180" cy="35" rx="41" ry="8" fill="#ffd000" />
+        <!-- 흘러내리는 용암 줄기 -->
+        <path d="M144 41 Q136 88 122 130 Q116 146 125 156 Q134 146 138 128 Q147 86 154 44 Z" fill="url(#lavaFlow)" />
+        <path d="M214 41 Q224 94 238 142 Q243 156 234 164 Q225 154 222 136 Q213 90 205 44 Z" fill="url(#lavaFlow)" />
+      </svg>
 
       <div class="controls-wrap">
-        <button type="button" class="launch" onclick="launch()" aria-label="발사"></button>
+        <button type="button" class="launch" onclick="launch()" aria-label="화산 폭발 추첨"></button>
         <button type="button" id="rapidBtn" class="rapid-btn" onclick="toggleAutoRapid()">연사 OFF</button>
       </div>
     </div>
   </div>
 
   <div class="log">
-    <h4 class="log-title font-dh">추첨 기록</h4>
+    <h4 class="log-title font-dh">화산암 추첨 기록</h4>
     <div id="log" class="log-outter"></div>
   </div>
 
@@ -310,7 +340,7 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content p-3">
         <div class="modal-header">
-          <h5 class="modal-title font-dh fs-3">대포 추첨 설정</h5>
+          <h5 class="modal-title font-dh fs-3">화산암 추첨 설정</h5>
         </div>
         <div class="modal-body">
           <form id="option" onsubmit="event.preventDefault(); start();">
@@ -338,7 +368,7 @@
             </div>
 
             <div class="d-flex align-items-center justify-content-between">
-              <h5 class="font-dh">연사 모드 (클릭 시 3연발)</h5>
+              <h5 class="font-dh">연사 모드 (클릭 시 3연발 분화)</h5>
               <div>
                 <input id="chkRapid" name="chkRapid" type="checkbox" />
                 <label for="chkRapid" class="radio-dot"></label>
@@ -347,7 +377,7 @@
           </form>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-primary font-dh fs-5 px-4" onclick="start()">시작하기</button>
+          <button type="button" class="btn btn-danger font-dh fs-5 px-4" onclick="start()">분화 시작</button>
         </div>
       </div>
     </div>
@@ -358,44 +388,28 @@
     'use strict';
 
     var fieldEl = document.getElementById('field');
-    var cannonEl = document.getElementById('cannon');
+    var volcanoEl = document.getElementById('volcano');
     var lHillEl = document.getElementById('Lhill');
     var rHillEl = document.getElementById('Rhill');
     var numLog = document.getElementById('log');
     var rapidBtnEl = document.getElementById('rapidBtn');
 
-    // 이미지 경로 로드 실패 시 SVG fallback 적용 (깨진 아이콘 방지)
-    function attachImageFallback(imgEl, svgDataUrl) {
+    function attachHillFallback(imgEl, pathD, fillHex) {
       if (!imgEl.dataset.triedUnderscore) {
         imgEl.dataset.triedUnderscore = '1';
         imgEl.src = imgEl.getAttribute('src').replace(/\s+/g, '_');
       } else {
         imgEl.onerror = null;
-        imgEl.src = svgDataUrl;
+        imgEl.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220">' +
+          '<path d="' + pathD + '" fill="' + fillHex + '" stroke="#111" stroke-width="8"/>' +
+          '</svg>'
+        );
       }
     }
 
-    var svgLeftHill = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220">' +
-      '<path d="M0 20 Q340 30 595 215 L0 215 Z" fill="#0aa842" stroke="#111" stroke-width="8"/>' +
-      '</svg>'
-    );
-    var svgRightHill = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220">' +
-      '<path d="M5 215 Q260 30 600 15 L600 215 Z" fill="#6bf018" stroke="#111" stroke-width="8"/>' +
-      '</svg>'
-    );
-    var svgCannon = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 220">' +
-      '<path d="M48 20 L192 20 L220 205 L20 205 Z" fill="#ff9900" stroke="#111" stroke-width="7" stroke-linejoin="round"/>' +
-      '<rect x="148" y="20" width="24" height="185" fill="#ffd900" opacity="0.85"/>' +
-      '<ellipse cx="120" cy="24" rx="72" ry="12" fill="#ffb700" stroke="#111" stroke-width="6"/>' +
-      '</svg>'
-    );
-
-    lHillEl.onerror = function () { attachImageFallback(lHillEl, svgLeftHill); };
-    rHillEl.onerror = function () { attachImageFallback(rHillEl, svgRightHill); };
-    cannonEl.onerror = function () { attachImageFallback(cannonEl, svgCannon); };
+    lHillEl.onerror = function () { attachHillFallback(lHillEl, 'M0 20 Q340 30 595 215 L0 215 Z', '#2d5a36'); };
+    rHillEl.onerror = function () { attachHillFallback(rHillEl, 'M5 215 Q260 30 600 15 L600 215 Z', '#3d7332'); };
 
     var myModal = new bootstrap.Modal(document.getElementById('modal'), {});
     myModal.show();
@@ -410,7 +424,7 @@
     var isDrainingQueue = false;
     var autoRapidTimer = null;
     var isAutoRapid = false;
-    var activeBalls = [];
+    var activeRocks = [];
 
     function start() {
       var num = option.txt.value.trim();
@@ -428,7 +442,7 @@
           cnt = 0;
           finishedAnnounced = false;
           fireQueue = [];
-          clearActiveBalls();
+          clearActiveRocks();
           numLog.innerHTML = '';
 
           for (var i = 0; i < parsed; i++) seqArray.push(i + 1);
@@ -460,49 +474,50 @@
       }
     }
 
-    function clearActiveBalls() {
-      while (activeBalls.length > 0) {
-        var b = activeBalls.shift();
-        if (b && b.parentNode) b.parentNode.removeChild(b);
+    function clearActiveRocks() {
+      while (activeRocks.length > 0) {
+        var r = activeRocks.shift();
+        if (r && r.parentNode) r.parentNode.removeChild(r);
       }
     }
 
-    function triggerLightFx() {
-      cannonEl.classList.remove('recoil');
-      void cannonEl.offsetWidth;
-      cannonEl.classList.add('recoil');
+    function triggerEruptFx() {
+      volcanoEl.classList.remove('erupt');
+      void volcanoEl.offsetWidth;
+      volcanoEl.classList.add('erupt');
 
       var flash = document.createElement('div');
-      flash.className = 'muzzle-flash';
+      flash.className = 'crater-flash';
       fieldEl.appendChild(flash);
       setTimeout(function () {
         if (flash.parentNode) flash.parentNode.removeChild(flash);
-      }, 190);
+      }, 230);
     }
 
-    function spawnDrawnBall(pickedNum, swayPx, isFastBurst) {
-      for (var i = 0; i < activeBalls.length; i++) {
-        activeBalls[i].classList.add('is-old');
+    function spawnVolcanoRock(pickedNum, swayPx, rotDeg, isFastBurst) {
+      for (var i = 0; i < activeRocks.length; i++) {
+        activeRocks[i].classList.add('is-old');
       }
 
-      var ball = document.createElement('div');
-      ball.className = 'drawn-ball';
-      ball.style.setProperty('--sway', swayPx + 'px');
-      ball.style.setProperty('--pop-dur', isFastBurst ? '0.28s' : '0.38s');
+      var rock = document.createElement('div');
+      rock.className = 'volcano-rock';
+      rock.style.setProperty('--sway', swayPx + 'px');
+      rock.style.setProperty('--rot', rotDeg + 'deg');
+      rock.style.setProperty('--pop-dur', isFastBurst ? '0.28s' : '0.4s');
 
       var label = document.createElement('span');
-      label.className = 'ball-label';
+      label.className = 'rock-label';
       label.textContent = String(pickedNum);
 
       var digits = String(pickedNum).length;
       label.style.fontSize = digits >= 5 ? '2.1rem' : digits === 4 ? '2.7rem' : digits === 3 ? '3.4rem' : '4.2rem';
 
-      ball.appendChild(label);
-      fieldEl.appendChild(ball);
-      activeBalls.push(ball);
+      rock.appendChild(label);
+      fieldEl.appendChild(rock);
+      activeRocks.push(rock);
 
-      while (activeBalls.length > 4) {
-        var oldest = activeBalls.shift();
+      while (activeRocks.length > 4) {
+        var oldest = activeRocks.shift();
         if (oldest && oldest.parentNode) oldest.parentNode.removeChild(oldest);
       }
     }
@@ -517,7 +532,7 @@
         picked = seqArray[cnt];
       } else {
         if (!finishedAnnounced) {
-          numLog.innerHTML += '<div class="log-inner font-dh">모든공을 발사하였습니다.</div>';
+          numLog.innerHTML += '<div class="log-inner font-dh">모든 화산암이 분출되었습니다.</div>';
           numLog.scrollTop = numLog.scrollHeight;
           finishedAnnounced = true;
         }
@@ -528,11 +543,14 @@
       var shotNumber = cnt + 1;
       cnt++;
 
-      var swayList = [0, -105, 105, -60, 60];
-      var sway = isFastBurst ? swayList[(shotNumber - 1) % swayList.length] : 0;
+      var swayList = [0, -110, 110, -65, 65];
+      var rotList = [0, -14, 14, -9, 9];
+      var idx = (shotNumber - 1) % swayList.length;
+      var sway = isFastBurst ? swayList[idx] : 0;
+      var rot = isFastBurst ? rotList[idx] : ((shotNumber % 2 === 0 ? 1 : -1) * 5);
 
-      triggerLightFx();
-      spawnDrawnBall(picked, sway, isFastBurst);
+      triggerEruptFx();
+      spawnVolcanoRock(picked, sway, rot, isFastBurst);
 
       numLog.innerHTML +=
         '<div class="log-inner d-flex justify-content-between font-dh">' +
