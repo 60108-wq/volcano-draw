@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -132,6 +131,15 @@ body {
   100% {transform:translateX(-50%) translateY(0) scale(1)}
 }
 
+#fx {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:6;
+  pointer-events:none;
+}
+
 .topbar {
   position:absolute;
   z-index:12;
@@ -257,65 +265,6 @@ h1 {
   filter:brightness(.72);
   transform:translate3d(var(--sway,0px),-180px,0) scale(.82) rotate(var(--rot,0deg));
   transition:all .2s;
-}
-
-.lava-stream {
-  position:absolute;
-  z-index:6;
-  left:50%;
-  bottom:20%;
-  width:clamp(13px,2vw,23px);
-  height:clamp(90px,18vh,160px);
-  border:2px solid #32120b;
-  border-radius:18px;
-  background:linear-gradient(180deg,#fff7a0,#ff9b16 38%,#e52b08);
-  box-shadow:0 0 24px #ff5b12;
-  animation:lavaOut .58s ease-out forwards;
-  pointer-events:none;
-}
-
-@keyframes lavaOut {
-  0% {opacity:0;transform:translate(-50%,0) rotate(var(--ang)) scaleY(.2)}
-  25% {opacity:1}
-  100% {opacity:0;transform:translate(var(--lx),-85px) rotate(var(--ang)) scaleY(1.15)}
-}
-
-.crater-flash {
-  position:absolute;
-  z-index:7;
-  left:50%;
-  bottom:26%;
-  width:220px;
-  height:110px;
-  border-radius:50%;
-  background:radial-gradient(ellipse,#fff8b0 0%,#ff8b12 35%,rgba(255,40,0,0) 75%);
-  animation:flash .35s ease-out forwards;
-  pointer-events:none;
-}
-
-@keyframes flash {
-  to {opacity:0;transform:translate(-50%,30%) scale(1.8)}
-}
-
-.particle {
-  position:absolute;
-  z-index:8;
-  left:50%;
-  bottom:28%;
-  width:var(--size);
-  height:var(--size);
-  border-radius:50%;
-  background:var(--color);
-  box-shadow:0 0 10px var(--color);
-  pointer-events:none;
-  animation:particleFly var(--dur) ease-out forwards;
-}
-
-@keyframes particleFly {
-  to {
-    opacity:0;
-    transform:translate(var(--dx),var(--dy)) rotate(240deg) scale(.2);
-  }
 }
 
 .controls-wrap {
@@ -596,12 +545,6 @@ h1 {
      <stop offset=".7" stop-color="#30242d"/>
      <stop offset="1" stop-color="#171219"/>
     </linearGradient>
-    <linearGradient id="lava" x1="0" y1="0" x2="0" y2="1">
-     <stop stop-color="#fff6a0"/>
-     <stop offset=".28" stop-color="#ff9b1d"/>
-     <stop offset=".68" stop-color="#ef3e0b"/>
-     <stop offset="1" stop-color="#8e160d"/>
-    </linearGradient>
     <radialGradient id="crater">
      <stop stop-color="#fff2a0"/>
      <stop offset=".45" stop-color="#ff8514"/>
@@ -619,12 +562,6 @@ h1 {
    <path d="M42 380 158 175 220 130 260 145 320 83 369 139 423 119 489 184 600 380"
     fill="none" stroke="url(#ridge)" stroke-width="18"/>
 
-   <path d="M250 111 Q260 145 245 191 Q229 242 204 284 Q193 309 209 327 Q230 309 240 278 Q270 205 282 126Z"
-    fill="url(#lava)" stroke="#2b1110" stroke-width="8"/>
-
-   <path d="M371 115 Q376 160 396 207 Q417 260 430 292 Q443 318 462 324 Q473 299 456 270 Q426 207 404 129Z"
-    fill="url(#lava)" stroke="#2b1110" stroke-width="8"/>
-
    <path d="M286 70 Q319 43 353 70 L392 106 Q367 133 320 137 Q274 133 246 107Z"
     fill="#33212a" stroke="#130d12" stroke-width="10"/>
 
@@ -632,8 +569,9 @@ h1 {
    <ellipse cx="320" cy="103" rx="65" ry="19" fill="url(#crater)"/>
    <ellipse cx="320" cy="103" rx="39" ry="10" fill="#fff08a" opacity=".9"/>
    <path d="M271 104 Q320 124 369 104" fill="none" stroke="#ffb22b" stroke-width="5" opacity=".8"/>
-   <path d="M320 125 320 170" stroke="#ff6a13" stroke-width="7" opacity=".55" stroke-linecap="round"/>
   </svg>
+
+  <canvas id="fx"></canvas>
 
   <div class="controls-wrap">
    <button class="launch" type="button" onclick="launch()" aria-label="화산 폭발 추첨"></button>
@@ -711,6 +649,438 @@ let autoRapid = false;
 let shakeEnabled = true;
 let history = [];
 
+const FX = (() => {
+  const cv = document.getElementById('fx');
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+  let ox = 0, oy = 0, sc = 1;
+  let boost = 0;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = field.clientWidth;
+    H = field.clientHeight;
+    cv.width = W * dpr;
+    cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function syncGeom() {
+    const r = volcano.getBoundingClientRect();
+    const f = field.getBoundingClientRect();
+    sc = r.width / 640;
+    ox = r.left - f.left;
+    oy = r.top - f.top;
+  }
+
+  const sx = x => ox + x * sc;
+  const sy = y => oy + y * sc;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  const noise = (t, s) =>
+    Math.sin(t * 1.3 + s) * .5 +
+    Math.sin(t * 2.7 + s * 1.7) * .3 +
+    Math.sin(t * 5.1 + s * 2.3) * .2;
+
+  function makeSprite(r, g, b) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const x = c.getContext('2d');
+    const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, `rgba(${r},${g},${b},1)`);
+    gr.addColorStop(.5, `rgba(${r},${g},${b},.45)`);
+    gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    x.fillStyle = gr;
+    x.fillRect(0, 0, 64, 64);
+    return c;
+  }
+
+  const smokeSpr = makeSprite(70, 58, 62);
+  const lightSpr = makeSprite(255, 110, 30);
+  const steamSpr = makeSprite(170, 150, 150);
+
+  const flows = [];
+  const smoke = [];
+  const sparks = [];
+
+  const halfWidth = y => 55 + (y - 70) * .78;
+
+  function newFlow(power = 1, fromX = 320, fromY = 118, side) {
+    if (flows.length >= 9) return false;
+
+    const sd = side ?? (Math.random() < .5 ? -1 : 1);
+
+    flows.push({
+      x: fromX + rnd(-12, 12),
+      y: fromY,
+      side: sd,
+      seed: Math.random() * 100,
+      seed2: Math.random() * 100,
+      baseW: rnd(5, 9) * power,
+      speed: rnd(16, 34) * (.8 + power * .3),
+      cool: rnd(6, 11),
+      pts: [],
+      running: true,
+      t0: performance.now() / 1000,
+      maxLen: Math.floor(rnd(70, 140))
+    });
+    return true;
+  }
+
+  function updateFlow(f, dt, t) {
+    if (f.running) {
+      const visc = clamp(.15 + .85 * (noise(t * .55, f.seed) + .45), .05, 1.2);
+      const prog = clamp((f.y - 110) / 270, 0, 1);
+      const vy = f.speed * visc * (1 - prog * .55);
+      const vx = f.speed * (f.side * .22 + noise(t * .8, f.seed2) * .9) * visc;
+
+      f.x += vx * dt;
+      f.y += vy * dt;
+
+      const hw = halfWidth(f.y) - 14;
+      const dx = f.x - 320;
+      if (Math.abs(dx) > hw) f.x = 320 + Math.sign(dx) * hw;
+
+      const last = f.pts[f.pts.length - 1];
+
+      if (!last || Math.hypot(f.x - last.x, f.y - last.y) > 2.2) {
+        f.pts.push({
+          x: f.x,
+          y: f.y,
+          w: f.baseW * (.65 + .35 * noise(t * 2, f.seed + f.pts.length * .1)) * (1 - prog * .35),
+          t0: t,
+          ph: Math.random() * 6.28
+        });
+      }
+
+      if (flows.length < 8 && f.pts.length > 25 && Math.random() < .25 * dt) {
+        const p = f.pts[Math.floor(rnd(10, f.pts.length - 1))];
+        newFlow(.55, p.x, p.y, -f.side);
+      }
+
+      if (f.y > 372 || f.pts.length > f.maxLen || Math.random() < .035 * dt) {
+        f.running = false;
+      }
+
+      if (Math.random() < 5 * dt) {
+        addSmoke(sx(f.x), sy(f.y), .45, 'steam');
+      }
+    }
+
+    while (f.pts.length && t - f.pts[0].t0 > f.cool * 1.9) {
+      f.pts.shift();
+    }
+  }
+
+  function drawFlow(f, t) {
+    const p = f.pts;
+    if (p.length < 2) return;
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 1; i < p.length; i++) {
+        const a = p[i - 1];
+        const b = p[i];
+        const age = t - b.t0;
+        const fl = noise(t * 3 + b.ph, b.ph) * .12;
+        const temp = clamp(1 - age / f.cool + fl, 0, 1);
+        const fade = clamp(1 - (age - f.cool) / (f.cool * .9), 0, 1);
+
+        let col;
+
+        if (temp > .8) {
+          col = `255,${Math.floor(230 - (1 - temp) * 300)},120`;
+        } else if (temp > .5) {
+          col = `255,${Math.floor(110 + (temp - .5) * 400)},20`;
+        } else if (temp > .22) {
+          col = `${Math.floor(150 + temp * 350)},${Math.floor(30 + temp * 60)},12`;
+        } else {
+          col = '44,20,18';
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(sx(a.x), sy(a.y));
+        ctx.lineTo(sx(b.x), sy(b.y));
+
+        if (pass === 0) {
+          if (temp < .2) continue;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = `rgba(${col},${.16 * fade * temp})`;
+          ctx.lineWidth = b.w * sc * 2.6;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = `rgba(${col},${fade})`;
+          ctx.lineWidth = b.w * sc * (temp < .22 ? 1.05 : .85);
+        }
+
+        ctx.stroke();
+      }
+    }
+
+    if (f.running) {
+      const h = p[p.length - 1];
+      const r = h.w * sc * (1.2 + .25 * noise(t * 6, f.seed));
+
+      ctx.globalCompositeOperation = 'lighter';
+
+      const g = ctx.createRadialGradient(sx(h.x), sy(h.y), 0, sx(h.x), sy(h.y), r * 2);
+      g.addColorStop(0, 'rgba(255,240,150,.9)');
+      g.addColorStop(1, 'rgba(255,80,10,0)');
+
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(sx(h.x), sy(h.y), r * 2, 0, 6.283);
+      ctx.fill();
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function addSmoke(x, y, size = 1, kind = 'smoke') {
+    if (smoke.length > 280) return;
+
+    smoke.push({
+      x,
+      y,
+      vx: rnd(-8, 8) * sc + (kind === 'steam' ? 0 : 6),
+      vy: -rnd(25, 55) * sc * (kind === 'steam' ? .6 : 1),
+      r: rnd(14, 26) * sc * size,
+      grow: rnd(10, 22) * sc * size,
+      life: rnd(3, 6.5) * (kind === 'steam' ? .6 : 1),
+      age: 0,
+      seed: Math.random() * 50,
+      kind
+    });
+  }
+
+  function addSpark(x, y, vx, vy, size = 1.5, life = 1) {
+    sparks.push({
+      x, y,
+      px: x, py: y,
+      vx, vy,
+      size,
+      life: rnd(.6, 1.4) * life,
+      age: 0
+    });
+  }
+
+  function updateSmoke(dt, t) {
+    for (let i = smoke.length - 1; i >= 0; i--) {
+      const s = smoke[i];
+      s.age += dt;
+
+      if (s.age > s.life) {
+        smoke.splice(i, 1);
+        continue;
+      }
+
+      const turb = noise(t * 1.2 + s.seed, s.seed);
+
+      s.vx += (turb * 22 * sc + 8 * sc) * dt;
+      s.vy *= (1 - .25 * dt);
+
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.r += s.grow * dt;
+    }
+  }
+
+  function drawSmoke() {
+    for (const s of smoke) {
+      const k = s.age / s.life;
+      const a = Math.sin(clamp(k, 0, 1) * Math.PI) * (s.kind === 'steam' ? .22 : .42);
+      const spr = s.kind === 'steam' ? steamSpr : smokeSpr;
+
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = a;
+      ctx.drawImage(spr, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2);
+
+      if (s.age < 1.4 && s.kind === 'smoke') {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = (1 - s.age / 1.4) * .3;
+        ctx.drawImage(lightSpr, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2);
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function updateSparks(dt) {
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.age += dt;
+
+      if (p.age > p.life) {
+        sparks.splice(i, 1);
+        continue;
+      }
+
+      p.px = p.x;
+      p.py = p.y;
+      p.vy += 420 * sc * dt;
+      p.vx *= (1 - .6 * dt);
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+  }
+
+  function drawSparks() {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+
+    for (const p of sparks) {
+      const k = 1 - p.age / p.life;
+      const flick = .6 + .4 * Math.random();
+
+      ctx.strokeStyle = `rgba(255,${Math.floor(120 + 120 * k)},40,${k * flick})`;
+      ctx.lineWidth = p.size * sc * (.5 + k);
+
+      ctx.beginPath();
+      ctx.moveTo(p.px, p.py);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawCraterGlow(t) {
+    const cx = sx(320);
+    const cy = sy(103);
+    const pulse = .75 + .25 * noise(t * 2.2, 3) + boost * .6;
+    const r = (95 + boost * 60) * sc;
+
+    ctx.globalCompositeOperation = 'lighter';
+
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, `rgba(255,190,70,${.5 * pulse})`);
+    g.addColorStop(.5, `rgba(255,80,20,${.18 * pulse})`);
+    g.addColorStop(1, 'rgba(255,40,0,0)');
+
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  let last = performance.now() / 1000;
+  let flowTimer = 0;
+  let smokeAcc = 0;
+  let sparkAcc = 0;
+
+  function frame() {
+    const t = performance.now() / 1000;
+    const dt = Math.min(t - last, .05);
+    last = t;
+
+    syncGeom();
+
+    ctx.clearRect(0, 0, W, H);
+
+    boost = Math.max(0, boost - dt * .35);
+
+    flowTimer -= dt;
+
+    if (flowTimer <= 0 && flows.length < 6) {
+      newFlow(rnd(.7, 1.1));
+      flowTimer = rnd(1.2, 4.5);
+    }
+
+    smokeAcc += dt * (7 + boost * 40);
+
+    while (smokeAcc > 1) {
+      smokeAcc--;
+      addSmoke(sx(320 + rnd(-34, 34)), sy(100 + rnd(-6, 6)), 1 + boost * 1.2);
+    }
+
+    sparkAcc += dt * (3 + boost * 30);
+
+    while (sparkAcc > 1) {
+      sparkAcc--;
+      addSpark(
+        sx(320 + rnd(-30, 30)),
+        sy(100),
+        rnd(-60, 60) * sc,
+        -rnd(80, 220) * sc,
+        1.2,
+        .9
+      );
+    }
+
+    for (let i = flows.length - 1; i >= 0; i--) {
+      updateFlow(flows[i], dt, t);
+
+      if (!flows[i].running && flows[i].pts.length === 0) {
+        flows.splice(i, 1);
+      }
+    }
+
+    updateSmoke(dt, t);
+    updateSparks(dt);
+
+    drawCraterGlow(t);
+    flows.forEach(f => drawFlow(f, t));
+    drawSmoke();
+    drawSparks();
+
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+
+  function erupt() {
+    syncGeom();
+    boost = Math.min(1.4, boost + .9);
+
+    const n = 2 + Math.floor(Math.random() * 3);
+
+    for (let i = 0; i < n; i++) {
+      if (flows.length >= 9) break;
+      newFlow(rnd(1.2, 1.9));
+    }
+
+    for (let i = 0; i < 8; i++) {
+      const a = -Math.PI / 2 + rnd(-.9, .9);
+      const v = rnd(260, 560) * sc;
+
+      addSpark(
+        sx(320),
+        sy(100),
+        Math.cos(a) * v,
+        Math.sin(a) * v,
+        rnd(3, 6),
+        1.8
+      );
+    }
+
+    for (let i = 0; i < 45; i++) {
+      const a = -Math.PI / 2 + rnd(-1.3, 1.3);
+      const v = rnd(120, 480) * sc;
+
+      addSpark(
+        sx(320),
+        sy(100),
+        Math.cos(a) * v,
+        Math.sin(a) * v,
+        rnd(1, 2.2),
+        1.2
+      );
+    }
+
+    for (let i = 0; i < 18; i++) {
+      addSmoke(sx(320 + rnd(-40, 40)), sy(95), rnd(1.4, 2.4));
+    }
+  }
+
+  return { erupt };
+})();
+
 const polygons = [
  'polygon(18% 8%,54% 3%,86% 16%,97% 50%,84% 86%,52% 97%,16% 88%,3% 54%)',
  'polygon(22% 5%,62% 10%,92% 28%,95% 66%,72% 95%,30% 94%,5% 72%,8% 32%)',
@@ -774,39 +1144,7 @@ function triggerErupt() {
  void volcano.offsetWidth;
  volcano.classList.add('erupt');
 
- const flash = document.createElement('div');
- flash.className = 'crater-flash';
- field.appendChild(flash);
- setTimeout(()=>flash.remove(),400);
-
- [
-  {x:'-48px',a:'-24deg'},
-  {x:'48px',a:'24deg'}
- ].forEach(c=>{
-  const s = document.createElement('div');
-  s.className = 'lava-stream';
-  s.style.setProperty('--lx',c.x);
-  s.style.setProperty('--ang',c.a);
-  field.appendChild(s);
-  setTimeout(()=>s.remove(),650);
- });
-
- for(let i=0;i<22;i++) {
-  const p = document.createElement('i');
-  p.className = 'particle';
-
-  const angle = Math.random()*Math.PI*2;
-  const dist = 70+Math.random()*170;
-
-  p.style.setProperty('--dx',Math.cos(angle)*dist+'px');
-  p.style.setProperty('--dy',-Math.abs(Math.sin(angle)*dist)-30+'px');
-  p.style.setProperty('--size',(3+Math.random()*7)+'px');
-  p.style.setProperty('--dur',(.45+Math.random()*.55)+'s');
-  p.style.setProperty('--color',Math.random()>.5?'#ffcf43':'#ff5b19');
-
-  field.appendChild(p);
-  setTimeout(()=>p.remove(),1100);
- }
+ FX.erupt();
 }
 
 function spawnRock(num,shot,fast) {
